@@ -22,3 +22,7 @@ yarn-error.log
 comments.md
 
 .worktrees/
+
+/vendor/
+
+/vendor_incomplete/
