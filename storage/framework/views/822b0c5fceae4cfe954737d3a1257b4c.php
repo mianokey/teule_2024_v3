@@ -1,0 +1,720 @@
+<?php $__env->startPush('styles'); ?>
+    <link rel="stylesheet" href="<?php echo e(asset('assets/css/stores.css')); ?>">
+<?php $__env->stopPush(); ?>
+
+<?php $__env->startSection('content'); ?>
+
+<div class="store-requisition-page">
+
+    
+    <div class="requisition-page-header">
+
+        <div class="requisition-header-content">
+
+            <div class="requisition-header-icon">
+                <i class="fa fa-users"></i>
+            </div>
+
+            <div>
+                <div class="requisition-breadcrumb">
+                    <span>Administration</span>
+                    <span>/</span>
+                    <span>Users</span>
+                </div>
+
+                <h1 class="requisition-page-title">
+                    Users
+                </h1>
+
+                <p class="requisition-page-subtitle">
+                    Manage system users, roles and access permissions.
+                </p>
+            </div>
+
+        </div>
+
+        
+        <div class="requisition-header-right">
+
+            <a
+                href="<?php echo e(route('admin.user.create')); ?>"
+                class="requisition-add-button"
+            >
+                <i class="fa fa-plus"></i>
+                Add User
+            </a>
+
+        </div>
+
+    </div>
+
+
+    
+    <?php if(session('success')): ?>
+        <div class="alert alert-success">
+            <?php echo e(session('success')); ?>
+
+        </div>
+    <?php endif; ?>
+
+    <?php if(session('error')): ?>
+        <div class="alert alert-danger">
+            <?php echo e(session('error')); ?>
+
+        </div>
+    <?php endif; ?>
+
+
+    
+    <div class="requisition-section">
+
+        
+        <div class="requisition-section-header">
+
+            <div class="requisition-section-heading">
+
+                <div class="requisition-section-icon">
+                    <i class="fa fa-users"></i>
+                </div>
+
+                <div>
+                    <h5>
+                        System Users
+                    </h5>
+
+                    <p>
+                        Users registered in the Teule Kenya system.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="requisition-count-badge">
+                <?php echo e($users->count()); ?>
+
+                <?php echo e($users->count() === 1 ? 'User' : 'Users'); ?>
+
+            </div>
+
+        </div>
+
+
+        
+        <div class="requisition-list-table-wrapper">
+
+            <table
+                id="datatable"
+                class="requisition-list-table data-table"
+            >
+
+                <thead>
+                    <tr>
+
+                        <th style="min-width: 170px;">
+                            Name
+                        </th>
+
+                        <th style="min-width: 210px;">
+                            Email
+                        </th>
+
+                        <th style="min-width: 140px;">
+                            Position
+                        </th>
+
+                        <th style="min-width: 130px;">
+                            Role
+                        </th>
+
+                        <th style="width: 90px;">
+                            Image
+                        </th>
+
+                        <th style="width: 190px;">
+                            Actions
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <?php $__empty_1 = true; $__currentLoopData = $users; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $user): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+
+                        <?php
+
+                            $position = optional(
+                                $user->details
+                                    ->where('key', 'position')
+                                    ->first()
+                            )->value;
+
+                            $imgUrl = optional(
+                                $user->details
+                                    ->where('key', 'img_url')
+                                    ->first()
+                            )->value;
+
+                            $userRole = $user->roles->first();
+
+                        ?>
+
+                        <tr>
+
+                            
+                            <td>
+
+                                <div class="requisition-list-number">
+                                    <?php echo e($user->name); ?>
+
+                                </div>
+
+                            </td>
+
+
+                            
+                            <td>
+
+                                <div class="requisition-list-meta">
+                                    <?php echo e($user->email); ?>
+
+                                </div>
+
+                            </td>
+
+
+                            
+                            <td>
+
+                                <?php if($position): ?>
+
+                                    <span class="requisition-list-department">
+                                        <?php echo e($position); ?>
+
+                                    </span>
+
+                                <?php else: ?>
+
+                                    <span class="requisition-list-meta">
+                                        —
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </td>
+
+
+                            
+                            <td>
+
+                                <?php if($userRole): ?>
+
+                                    <span class="requisition-list-status requisition-list-status-approved">
+                                        <span class="requisition-list-status-dot"></span>
+                                        <?php echo e($userRole->name); ?>
+
+                                    </span>
+
+                                <?php else: ?>
+
+                                    <span class="requisition-list-status requisition-list-status-cancelled">
+                                        <span class="requisition-list-status-dot"></span>
+                                        No Role
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </td>
+
+
+                            
+                            <td>
+
+                                <?php if($imgUrl): ?>
+
+                                    <button
+                                        type="button"
+                                        class="requisition-list-action primary toggle-img-btn"
+                                        data-user-id="<?php echo e($user->id); ?>"
+                                        title="View image"
+                                    >
+                                        <i class="fa fa-eye"></i>
+                                    </button>
+
+                                    <div
+                                        id="user-img-<?php echo e($user->id); ?>"
+                                        style="display:none;"
+                                    >
+                                        <img
+                                            src="<?php echo e(asset($imgUrl)); ?>"
+                                            height="80"
+                                            class="rounded mt-2"
+                                            alt="<?php echo e($user->name); ?> image"
+                                        >
+                                    </div>
+
+                                <?php else: ?>
+
+                                    <span class="requisition-list-meta">
+                                        —
+                                    </span>
+
+                                <?php endif; ?>
+
+                            </td>
+
+
+                            
+                            <td>
+
+                                <div class="requisition-list-actions">
+
+                                    
+                                    <button
+                                        type="button"
+                                        class="requisition-list-action primary view-details-btn"
+                                        data-name="<?php echo e($user->name); ?>"
+                                        data-email="<?php echo e($user->email); ?>"
+                                        data-details="<?php echo e(json_encode($user->details->pluck('value', 'key'))); ?>"
+                                        title="View details"
+                                    >
+                                        <i class="fa fa-eye"></i>
+                                    </button>
+
+
+                                    
+                                    <a
+                                        href="<?php echo e(route(
+                                            'admin.users.roles.edit',
+                                            ['id' => $user->id]
+                                        )); ?>"
+                                        class="requisition-list-action warning"
+                                        title="Manage role and permissions"
+                                    >
+                                        <i class="fa fa-lock"></i>
+                                    </a>
+
+
+                                    
+                                    <a
+                                        href="<?php echo e(route(
+                                            'admin.user.edit',
+                                            ['id' => $user->id]
+                                        )); ?>"
+                                        class="requisition-list-action"
+                                        title="Edit user"
+                                    >
+                                        <i class="fa fa-pen"></i>
+                                    </a>
+
+
+                                    
+                                    <form
+                                        action="<?php echo e(route(
+                                            'admin.user.delete',
+                                            ['id' => $user->id]
+                                        )); ?>"
+                                        method="POST"
+                                        class="d-inline"
+                                        onsubmit="return confirm(
+                                            'Are you sure you want to delete this user?'
+                                        );"
+                                    >
+
+                                        <?php echo csrf_field(); ?>
+                                        <?php echo method_field('DELETE'); ?>
+
+                                        <button
+                                            type="submit"
+                                            class="requisition-list-action danger"
+                                            title="Delete user"
+                                        >
+                                            <i class="fa fa-trash"></i>
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+
+                        <tr>
+
+                            <td colspan="6">
+
+                                <div class="requisition-table-empty">
+
+                                    <div class="requisition-empty-icon">
+                                        <i class="fa fa-users"></i>
+                                    </div>
+
+                                    <h5>
+                                        No users found
+                                    </h5>
+
+                                    <p>
+                                        There are currently no users registered
+                                        in the system.
+                                    </p>
+
+                                    <a
+                                        href="<?php echo e(route('admin.user.create')); ?>"
+                                        class="requisition-add-button"
+                                    >
+                                        <i class="fa fa-plus"></i>
+                                        Add User
+                                    </a>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<div
+    class="modal fade"
+    id="userDetailsModal"
+    tabindex="-1"
+    aria-hidden="true"
+>
+
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+
+                <h5 class="modal-title">
+                    User Details
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+
+            </div>
+
+            <div class="modal-body">
+
+                
+                <div class="requisition-details-grid">
+
+                    <div class="requisition-detail-item">
+
+                        <div class="requisition-detail-label">
+                            Name
+                        </div>
+
+                        <div
+                            class="requisition-detail-value"
+                            id="modal-user-name"
+                        ></div>
+
+                    </div>
+
+
+                    <div class="requisition-detail-item">
+
+                        <div class="requisition-detail-label">
+                            Email
+                        </div>
+
+                        <div
+                            class="requisition-detail-value"
+                            id="modal-user-email"
+                        ></div>
+
+                    </div>
+
+                </div>
+
+
+                
+                <div class="requisition-section mt-3">
+
+                    <div class="requisition-section-header">
+
+                        <div class="requisition-section-heading">
+
+                            <div class="requisition-section-icon">
+                                <i class="fa fa-info-circle"></i>
+                            </div>
+
+                            <div>
+
+                                <h5>
+                                    Additional Details
+                                </h5>
+
+                                <p>
+                                    Information associated with this user.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <div
+                        id="modal-user-details"
+                        class="requisition-details-grid"
+                    ></div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<?php $__env->startPush('scripts'); ?>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | IMAGE TOGGLE
+    |--------------------------------------------------------------------------
+    */
+
+    document
+        .querySelectorAll('.toggle-img-btn')
+        .forEach(function (button) {
+
+            button.addEventListener('click', function () {
+
+                const userId = this.dataset.userId;
+
+                const imageContainer =
+                    document.getElementById(
+                        'user-img-' + userId
+                    );
+
+                if (!imageContainer) {
+                    return;
+                }
+
+                const isHidden =
+                    imageContainer.style.display === 'none' ||
+                    imageContainer.style.display === '';
+
+                imageContainer.style.display =
+                    isHidden ? 'block' : 'none';
+
+                this.innerHTML = isHidden
+                    ? '<i class="fa fa-eye-slash"></i>'
+                    : '<i class="fa fa-eye"></i>';
+
+                this.title = isHidden
+                    ? 'Hide image'
+                    : 'View image';
+
+            });
+
+        });
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | USER DETAILS MODAL
+    |--------------------------------------------------------------------------
+    */
+
+    document
+        .querySelectorAll('.view-details-btn')
+        .forEach(function (button) {
+
+            button.addEventListener('click', function () {
+
+                const name =
+                    this.dataset.name || '';
+
+                const email =
+                    this.dataset.email || '';
+
+                let details = {};
+
+                try {
+
+                    details = JSON.parse(
+                        this.dataset.details || '{}'
+                    );
+
+                } catch (error) {
+
+                    details = {};
+
+                }
+
+
+                document
+                    .getElementById('modal-user-name')
+                    .textContent = name;
+
+
+                document
+                    .getElementById('modal-user-email')
+                    .textContent = email;
+
+
+                const detailsContainer =
+                    document.getElementById(
+                        'modal-user-details'
+                    );
+
+                detailsContainer.innerHTML = '';
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Do not show these in Additional Details
+                |--------------------------------------------------------------------------
+                */
+
+                const excludedKeys = [
+                    'position',
+                    'img_url'
+                ];
+
+
+                let hasDetails = false;
+
+
+                Object.keys(details)
+                    .forEach(function (key) {
+
+                        if (excludedKeys.includes(key)) {
+                            return;
+                        }
+
+                        hasDetails = true;
+
+
+                        const item =
+                            document.createElement('div');
+
+                        item.className =
+                            'requisition-detail-item';
+
+
+                        const label =
+                            document.createElement('div');
+
+                        label.className =
+                            'requisition-detail-label';
+
+                        label.textContent =
+                            key
+                                .replace(/_/g, ' ')
+                                .replace(
+                                    /\b\w/g,
+                                    function (letter) {
+                                        return letter.toUpperCase();
+                                    }
+                                );
+
+
+                        const value =
+                            document.createElement('div');
+
+                        value.className =
+                            'requisition-detail-value';
+
+                        value.textContent =
+                            details[key] || '-';
+
+
+                        item.appendChild(label);
+                        item.appendChild(value);
+
+                        detailsContainer.appendChild(item);
+
+                    });
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | No additional details
+                |--------------------------------------------------------------------------
+                */
+
+                if (!hasDetails) {
+
+                    detailsContainer.innerHTML = `
+                        <div class="requisition-table-empty">
+
+                            <div class="requisition-empty-icon">
+                                <i class="fa fa-info-circle"></i>
+                            </div>
+
+                            <h5>
+                                No additional details
+                            </h5>
+
+                            <p>
+                                No additional information is available
+                                for this user.
+                            </p>
+
+                        </div>
+                    `;
+
+                }
+
+
+                /*
+                |--------------------------------------------------------------------------
+                | Show Bootstrap Modal
+                |--------------------------------------------------------------------------
+                */
+
+                const modalElement =
+                    document.getElementById(
+                        'userDetailsModal'
+                    );
+
+                const modal =
+                    new bootstrap.Modal(modalElement);
+
+                modal.show();
+
+            });
+
+        });
+
+});
+</script>
+
+<?php $__env->stopPush(); ?>
+
+<?php $__env->stopSection(); ?>
+<?php echo $__env->make('layouts.admin', \Illuminate\Support\Arr::except(get_defined_vars(), ['__data', '__path']))->render(); ?><?php /**PATH C:\laragon\www\teule_2024_v2-main\resources\views/admin/user/index.blade.php ENDPATH**/ ?>
