@@ -104,7 +104,7 @@
                                     {{ $row['currency'] }}
                                     {{ number_format($row['amount'], 2) }}
                                 @else
-                                    <span class="text-muted">Not displayed</span>
+                                    <span class="text-muted">-</span>
                                 @endif
                             </td>
                         </tr>
