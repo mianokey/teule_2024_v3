@@ -9,3 +9,10 @@ laravel.log
 .env
 public/uploads/
 storage/logs/
+# Laravel logs
+/storage/logs/*
+!/storage/logs/.gitignore
+
+# Environment files
+/.env
+/.env.*
