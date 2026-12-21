@@ -3948,3 +3948,447 @@
     box-shadow: none;
 }
 
+/* =========================================================
+   M-PESA TRANSACTION DETAILS MODAL
+========================================================= */
+
+.mpesa-modal-content {
+    color: #24243d;
+}
+
+/* Transaction summary */
+.mpesa-modal-content .mpesa-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    padding: 16px;
+    background: #f7f8fc;
+    border: 1px solid #edf0f5;
+    border-radius: 12px;
+}
+
+.mpesa-modal-content .mpesa-summary-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mpesa-modal-content .mpesa-summary-item span {
+    color: #85859b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.mpesa-modal-content .mpesa-summary-item strong {
+    color: #292943;
+    font-size: 12px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.mpesa-modal-content .mpesa-summary-amount strong {
+    color: #00096a;
+    font-size: 19px;
+}
+
+/* Transaction status */
+.mpesa-modal-content .mpesa-modal-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 16px 0;
+    padding: 13px 15px;
+    border: 1px solid #edf0f5;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.mpesa-modal-content .mpesa-status-label {
+    color: #292943;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.mpesa-modal-content .mpesa-status-description {
+    color: #85859b;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.mpesa-modal-content .mpesa-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mpesa-modal-content .mpesa-status-pill > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.mpesa-modal-content .mpesa-status-pill.pending_review {
+    color: #a66a00;
+    background: #fff4d8;
+}
+
+.mpesa-modal-content .mpesa-status-pill.confirmed {
+    color: #16834a;
+    background: #e8f7ef;
+}
+
+.mpesa-modal-content .mpesa-status-pill.rejected {
+    color: #c0392b;
+    background: #fdecea;
+}
+
+/* Information cards */
+.mpesa-modal-content .mpesa-info-grid {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 13px;
+    align-items: start;
+}
+
+.mpesa-modal-content .mpesa-info-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #e9edf5;
+    border-radius: 11px;
+    background: #fff;
+    box-shadow: 0 2px 8px rgba(0, 9, 106, .025);
+}
+
+.mpesa-modal-content .mpesa-info-toggle {
+    width: 100%;
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 13px;
+    border: 0;
+    background: #fff;
+    color: #00096a;
+    text-align: left;
+    transition: background .2s ease;
+}
+
+.mpesa-modal-content .mpesa-info-toggle:hover,
+.mpesa-modal-content .mpesa-info-toggle[aria-expanded="true"] {
+    background: #f8f9fd;
+}
+
+.mpesa-modal-content .mpesa-info-icon {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: #00096a;
+    background: #eef0fa;
+    font-size: 15px;
+}
+
+.mpesa-modal-content .mpesa-info-heading {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mpesa-modal-content .mpesa-info-heading strong {
+    color: #00096a;
+    font-size: 12px;
+    font-weight: 750;
+}
+
+.mpesa-modal-content .mpesa-info-heading small {
+    color: #85859b;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+.mpesa-modal-content .mpesa-chevron {
+    color: #85859b;
+    font-size: 11px;
+    transition: transform .25s ease;
+}
+
+.mpesa-modal-content .mpesa-info-toggle[aria-expanded="true"] .mpesa-chevron {
+    transform: rotate(180deg);
+}
+
+.mpesa-modal-content .mpesa-info-toggle:focus {
+    outline: none;
+    box-shadow: none;
+}
+
+.mpesa-modal-content .mpesa-info-body {
+    padding: 14px;
+    border-top: 1px solid #edf0f5;
+}
+
+.mpesa-modal-content .mpesa-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f1f5;
+}
+
+.mpesa-modal-content .mpesa-detail-row:first-child {
+    padding-top: 0;
+}
+
+.mpesa-modal-content .mpesa-detail-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.mpesa-modal-content .mpesa-detail-row span,
+.mpesa-modal-content .mpesa-review-notes > span {
+    color: #85859b;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.mpesa-modal-content .mpesa-detail-row strong {
+    color: #292943;
+    font-size: 12px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+/* Donor information */
+.mpesa-modal-content .mpesa-donor-link {
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid #edf0f5;
+}
+
+.mpesa-modal-content .mpesa-donor-link a {
+    color: #00096a;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.mpesa-modal-content .mpesa-donor-link a:hover {
+    color: #ef4700;
+}
+
+.mpesa-modal-content .mpesa-donor-suggestion {
+    margin-top: 12px;
+    padding: 9px 10px;
+    color: #936000;
+    background: #fff7e5;
+    border-radius: 7px;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* Review notes */
+.mpesa-modal-content .mpesa-review-notes {
+    margin-top: 14px;
+    padding: 12px;
+    background: #f7f8fc;
+    border-radius: 8px;
+}
+
+.mpesa-modal-content .mpesa-review-notes p {
+    margin: 5px 0 0;
+    color: #42425e;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+/* Linked donation */
+.mpesa-modal-content .mpesa-linked-donation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid #d9eee2;
+    border-radius: 9px;
+    background: #f0faf4;
+    color: #16834a;
+    font-size: 11px;
+}
+
+.mpesa-modal-content .mpesa-linked-donation a {
+    margin-left: auto;
+    color: #00096a;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+/* Review form */
+.mpesa-modal-content .mpesa-review-section {
+    margin-top: 17px;
+    overflow: hidden;
+    border: 1px solid #e9edf5;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.mpesa-modal-content .mpesa-review-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf0f5;
+    background: #fafbfe;
+}
+
+.mpesa-modal-content .mpesa-review-heading > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mpesa-modal-content .mpesa-review-heading strong {
+    color: #00096a;
+    font-size: 13px;
+}
+
+.mpesa-modal-content .mpesa-review-heading small {
+    color: #85859b;
+    font-size: 10px;
+}
+
+.mpesa-modal-content .mpesa-review-required {
+    padding: 6px 10px;
+    border-radius: 30px;
+    color: #a66a00;
+    background: #fff4d8;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.mpesa-modal-content .mpesa-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.mpesa-modal-content .mpesa-review-form .form-group {
+    min-width: 0;
+}
+
+.mpesa-modal-content .mpesa-review-form .form-group label {
+    display: block;
+    margin-bottom: 7px;
+    color: #42425e;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.mpesa-modal-content .mpesa-review-form .form-group label span {
+    color: #85859b;
+    font-weight: 400;
+}
+
+.mpesa-modal-content .mpesa-review-form .requisition-input {
+    width: 100%;
+}
+
+.mpesa-modal-content .mpesa-notes-field {
+    grid-column: 1 / -1;
+}
+
+.mpesa-modal-content .mpesa-review-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0f5;
+}
+
+.mpesa-modal-content .mpesa-reject-button {
+    background: #fff !important;
+    color: #c0392b !important;
+    border: 1px solid #e9c9c6 !important;
+}
+
+.mpesa-modal-content .mpesa-reject-button:hover {
+    background: #fff3f2 !important;
+}
+
+.mpesa-modal-content .mpesa-reviewed-message {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 15px;
+    padding: 13px;
+    border-radius: 9px;
+    background: #f2f5fb;
+    color: #555c78;
+    font-size: 11px;
+}
+
+/* Responsive */
+@media (max-width: 767px) {
+    .mpesa-modal-content .mpesa-summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .mpesa-modal-content .mpesa-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mpesa-modal-content .mpesa-info-toggle {
+        min-height: 68px;
+    }
+
+    .mpesa-modal-content .mpesa-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .mpesa-modal-content .mpesa-notes-field {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .mpesa-modal-content .mpesa-summary-amount {
+        grid-column: 1 / -1;
+    }
+
+    .mpesa-modal-content .mpesa-modal-status-row {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mpesa-modal-content .mpesa-review-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .mpesa-modal-content .mpesa-review-actions {
+        flex-direction: column-reverse;
+    }
+
+    .mpesa-modal-content .mpesa-review-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+

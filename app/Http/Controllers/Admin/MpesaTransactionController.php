@@ -81,11 +81,11 @@ public function index(Request $request)
     }
 
 $transactions = $query
-    ->orderByRaw("CASE WHEN status = 'PENDING_REVIEW' THEN 0 ELSE 1 END")
+    ->orderByRaw("CASE WHEN status = 'pending_review' THEN 0 ELSE 1 END")
     ->orderByDesc('received_at')
     ->paginate(20)
     ->withQueryString();
-    
+
 
 
     $donors = Donor::orderBy('name')->get();
@@ -101,7 +101,7 @@ $transactions = $query
     /**
      * Display a single M-Pesa transaction.
      */
-public function show(MpesaTransaction $mpesaTransaction)
+public function show(Request $request, MpesaTransaction $mpesaTransaction)
 {
     $mpesaTransaction->load([
         'donor',
@@ -111,68 +111,19 @@ public function show(MpesaTransaction $mpesaTransaction)
 
     $donors = Donor::orderBy('name')->get();
 
-    $matchedDonor = null;
-
-    /*
-     * 1. If the transaction already has a donor, keep that.
-     */
-    if ($mpesaTransaction->donor) {
-
-        $matchedDonor = $mpesaTransaction->donor;
-
-    } elseif ($mpesaTransaction->phone_number) {
-
-        /*
-         * 2. Safaricom sends the MSISDN as a SHA-256 hash.
-         *
-         * We therefore normalize each donor phone number to:
-         *
-         *     254XXXXXXXXX
-         *
-         * then hash it and compare it with the value
-         * received from Safaricom.
-         */
-
-        $safaricomHash = strtolower(
-            trim($mpesaTransaction->phone_number)
+    $matchedDonor = $this->findMatchedDonor(
+        $mpesaTransaction,
+        $donors
+    );
+    if ($request->ajax()) {
+        return response()->view(
+            'admin.mpesa_transactions.partials.modal-content',
+            compact(
+                'mpesaTransaction',
+                'donors',
+                'matchedDonor'
+            )
         );
-
-        foreach ($donors as $donor) {
-
-            if (!$donor->phone) {
-                continue;
-            }
-
-            // Remove spaces, +, -, brackets, etc.
-            $normalizedPhone = preg_replace(
-                '/\D+/',
-                '',
-                $donor->phone
-            );
-
-            // Convert Kenyan 07XXXXXXXX / 01XXXXXXXX
-            // to 2547XXXXXXXX / 2541XXXXXXXX
-            if (str_starts_with($normalizedPhone, '0')) {
-
-                $normalizedPhone =
-                    '254' . substr($normalizedPhone, 1);
-
-            }
-
-            // If stored as 254XXXXXXXXX, leave it unchanged.
-            // Hash the normalized number.
-            $donorHash = hash(
-                'sha256',
-                $normalizedPhone
-            );
-
-            if (hash_equals($safaricomHash, $donorHash)) {
-
-                $matchedDonor = $donor;
-
-                break;
-            }
-        }
     }
 
     return view(
@@ -185,6 +136,45 @@ public function show(MpesaTransaction $mpesaTransaction)
     );
 }
 
+
+/**
+ * Match a transaction's Safaricom phone hash against donor phone numbers.
+ */
+private function findMatchedDonor(
+    MpesaTransaction $mpesaTransaction,
+    $donors
+): ?Donor {
+    if ($mpesaTransaction->donor) {
+        return $mpesaTransaction->donor;
+    }
+
+    if (!$mpesaTransaction->phone_number) {
+        return null;
+    }
+
+    $safaricomHash = strtolower(trim($mpesaTransaction->phone_number));
+
+    foreach ($donors as $donor) {
+        if (!$donor->phone) {
+            continue;
+        }
+
+        $normalizedPhone = preg_replace('/\D+/', '', $donor->phone);
+
+        if (str_starts_with($normalizedPhone, '0')) {
+            $normalizedPhone = '254' . substr($normalizedPhone, 1);
+        }
+
+        $donorHash = hash('sha256', $normalizedPhone);
+
+        if (hash_equals($safaricomHash, $donorHash)) {
+            return $donor;
+        }
+    }
+
+    return null;
+}
+
     /**
      * Confirm and classify an M-Pesa transaction.
      */
@@ -193,17 +183,33 @@ public function show(MpesaTransaction $mpesaTransaction)
         MpesaTransaction $mpesaTransaction,
         DonationThankYouService $thankYouService
     ) {
-        if ($mpesaTransaction->status !== 'pending_review') {
-            return redirect()
-                ->route(
-                    'admin.mpesa-transactions.show',
-                    $mpesaTransaction
-                )
-                ->with(
-                    'error',
-                    'This transaction has already been reviewed.'
-                );
-        }
+if ($mpesaTransaction->status !== 'pending_review') {
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'This transaction has already been reviewed.',
+        ], 422);
+    }
+
+    if ($request->expectsJson()) {
+    $mpesaTransaction->refresh()->load(['donor', 'reviewedBy']);
+
+    return response()->json([
+        'success' => true,
+        'message' => 'M-Pesa transaction confirmed successfully.',
+        'status' => $mpesaTransaction->status,
+        'classification' => $mpesaTransaction->classification,
+        'donor_name' => $mpesaTransaction->donor?->name ?: 'Unassigned',
+        'reviewed_by' => $mpesaTransaction->reviewedBy?->name ?: 'Not reviewed',
+    ]);
+}
+
+return redirect()
+    ->route('admin.mpesa-transactions.show', $mpesaTransaction)
+    ->with('success', 'M-Pesa transaction confirmed successfully.');
+
+}
+
 
         $validated = $request->validate([
             'classification' => [
@@ -369,18 +375,20 @@ $donation = Donation::create([
                 );
 
         } catch (Throwable $e) {
-
             report($e);
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The M-Pesa transaction could not be confirmed. No changes were saved.',
+                ], 500);
+            }
+
             return redirect()
-                ->route(
-                    'admin.mpesa-transactions.show',
-                    $mpesaTransaction
-                )
+                ->route('admin.mpesa-transactions.show', $mpesaTransaction)
                 ->with(
                     'error',
-                    'The M-Pesa transaction could not be confirmed. '
-                    . 'No changes were saved.'
+                    'The M-Pesa transaction could not be confirmed. No changes were saved.'
                 );
         }
     }
@@ -388,37 +396,46 @@ $donation = Donation::create([
     /**
      * Reject an M-Pesa transaction.
      */
+
     public function reject(
-        MpesaTransaction $mpesaTransaction
-    ) {
-        if ($mpesaTransaction->status !== 'pending_review') {
-            return redirect()
-                ->route(
-                    'admin.mpesa-transactions.show',
-                    $mpesaTransaction
-                )
-                ->with(
-                    'error',
-                    'This transaction has already been reviewed.'
-                );
+    Request $request,
+    MpesaTransaction $mpesaTransaction
+) {
+    if ($mpesaTransaction->status !== 'pending_review') {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This transaction has already been reviewed.',
+            ], 422);
         }
 
-        $mpesaTransaction->update([
-            'status' => 'rejected',
-
-            'reviewed_by' => auth()->id(),
-
-            'reviewed_at' => now(),
-        ]);
-
         return redirect()
-            ->route(
-                'admin.mpesa-transactions.show',
-                $mpesaTransaction
-            )
-            ->with(
-                'success',
-                'M-Pesa transaction rejected successfully.'
-            );
+            ->route('admin.mpesa-transactions.show', $mpesaTransaction)
+            ->with('error', 'This transaction has already been reviewed.');
     }
+
+    $mpesaTransaction->update([
+        'status' => 'rejected',
+        'reviewed_by' => auth()->id(),
+        'reviewed_at' => now(),
+    ]);
+
+    $mpesaTransaction->load('reviewedBy');
+
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'M-Pesa transaction rejected successfully.',
+            'status' => $mpesaTransaction->status,
+            'classification' => $mpesaTransaction->classification,
+            'donor_name' => $mpesaTransaction->donor?->name ?: 'Unassigned',
+            'reviewed_by' => $mpesaTransaction->reviewedBy?->name ?: 'Not reviewed',
+        ]);
+    }
+
+    return redirect()
+        ->route('admin.mpesa-transactions.show', $mpesaTransaction)
+        ->with('success', 'M-Pesa transaction rejected successfully.');
+}
+
 }

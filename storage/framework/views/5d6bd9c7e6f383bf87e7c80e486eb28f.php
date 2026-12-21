@@ -614,7 +614,7 @@
                                 <?php echo e(number_format($row['amount'], 2)); ?>
 
                             <?php else: ?>
-                                <span class="muted">Not displayed</span>
+                                <span class="muted">-</span>
                             <?php endif; ?>
                         </td>
                     </tr>

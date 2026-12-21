@@ -1,670 +1,379 @@
 @extends('layouts.admin')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
+@endpush
+
 @section('content')
 
 @php
-$customerName = trim(
-($mpesaTransaction->first_name ?? '') . ' ' .
-($mpesaTransaction->middle_name ?? '') . ' ' .
-($mpesaTransaction->last_name ?? '')
-);
+    $customerName = trim(
+        ($mpesaTransaction->first_name ?? '') . ' ' .
+        ($mpesaTransaction->middle_name ?? '') . ' ' .
+        ($mpesaTransaction->last_name ?? '')
+    ) ?: 'Unknown';
 
+    $statusLabel = match ($mpesaTransaction->status) {
+        'confirmed' => 'Confirmed',
+        'rejected' => 'Rejected',
+        default => 'Pending Review',
+    };
 
-$customerName = $customerName ?: 'Unknown';
+    $statusClass = match ($mpesaTransaction->status) {
+        'confirmed' => 'success',
+        'rejected' => 'danger',
+        default => 'warning',
+    };
 
-$statusClass = match ($mpesaTransaction->status) {
-    'confirmed' => 'success',
-    'rejected' => 'danger',
-    default => 'warning',
-};
-
-$classificationLabel = match ($mpesaTransaction->classification) {
-    'donation' => 'Donation',
-    'payment' => 'Payment',
-    'refund' => 'Refund',
-    'other' => 'Other',
-    default => 'Unclassified',
-};
-
-
+    $classificationLabel = match ($mpesaTransaction->classification) {
+        'donation' => 'Donation',
+        'payment' => 'Payment',
+        'refund' => 'Refund',
+        'other' => 'Other',
+        default => 'Unclassified',
+    };
 @endphp
 
-<style>
-    .mpesa-dashboard {
-        max-width: 1400px;
-        margin: 0 auto;
-    }
+<div class="store-requisition-page">
 
-    .mpesa-hero {
-        border-radius: 16px;
-        background: linear-gradient(
-            135deg,
-            #111827 0%,
-            #1f2937 100%
-        );
-        color: #fff;
-        padding: 24px;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, .08);
-    }
-
-    .mpesa-amount {
-        font-size: 2rem;
-        font-weight: 700;
-        letter-spacing: -1px;
-    }
-
-    .mpesa-label {
-        font-size: .72rem;
-        text-transform: uppercase;
-        letter-spacing: .08em;
-        color: #9ca3af;
-        margin-bottom: 3px;
-    }
-
-    .mpesa-value {
-        font-weight: 600;
-    }
-
-    .mpesa-card {
-        border: 1px solid #e5e7eb;
-        border-radius: 14px;
-        background: #fff;
-        height: 100%;
-        box-shadow: 0 3px 15px rgba(0, 0, 0, .035);
-    }
-
-    .mpesa-card-header {
-        padding: 14px 18px;
-        border-bottom: 1px solid #f0f0f0;
-        font-weight: 600;
-    }
-
-    .mpesa-card-body {
-        padding: 18px;
-    }
-
-    .mpesa-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        border-radius: 20px;
-        padding: 5px 11px;
-        font-size: .78rem;
-        font-weight: 600;
-    }
-
-    .mpesa-status-warning {
-        background: #fff3cd;
-        color: #856404;
-    }
-
-    .mpesa-status-success {
-        background: #d1e7dd;
-        color: #0f5132;
-    }
-
-    .mpesa-status-danger {
-        background: #f8d7da;
-        color: #842029;
-    }
-
-    .mpesa-match {
-        border: 1px dashed #0d6efd;
-        background: #f4f8ff;
-        border-radius: 10px;
-        padding: 12px;
-    }
-
-    .mpesa-review {
-        background: #f8fafc;
-        border-radius: 14px;
-        border: 1px solid #e5e7eb;
-        padding: 18px;
-    }
-
-    .mpesa-input {
-        border-radius: 9px;
-    }
-
-    .mpesa-action {
-        border-radius: 9px;
-        padding: 9px 18px;
-        font-weight: 600;
-    }
-
-    .mpesa-mini {
-        font-size: .78rem;
-        color: #6b7280;
-    }
-
-    @media (max-width: 991px) {
-        .mpesa-amount {
-            font-size: 1.6rem;
-        }
-    }
-</style>
-
-<div class="mpesa-dashboard">
-
-
-{{-- HEADER --}}
-<div class="mpesa-hero mb-3">
-
-    <div class="d-flex justify-content-between align-items-start">
-
-        <div>
-
-            <div class="mpesa-label">
-                M-Pesa Paybill Transaction
+    {{-- HEADER --}}
+    <div class="requisition-page-header">
+        <div class="requisition-header-content">
+            <div class="requisition-header-icon">
+                <i class="fas fa-receipt"></i>
             </div>
-
-            <div class="mpesa-amount">
-                KES {{ number_format((float) $mpesaTransaction->amount, 2) }}
-            </div>
-
-            <div class="mt-1 small">
-                {{ $mpesaTransaction->transaction_id }}
-            </div>
-
-        </div>
-
-        <div class="text-end">
-
-            @if($mpesaTransaction->status === 'confirmed')
-
-                <span class="mpesa-status mpesa-status-success">
-                    ● Confirmed
-                </span>
-
-            @elseif($mpesaTransaction->status === 'rejected')
-
-                <span class="mpesa-status mpesa-status-danger">
-                    ● Rejected
-                </span>
-
-            @else
-
-                <span class="mpesa-status mpesa-status-warning">
-                    ● Pending Review
-                </span>
-
-            @endif
-
-            <div class="mt-3">
-                <a
-                    href="{{ route('admin.mpesa-transactions.index') }}"
-                    class="btn btn-sm btn-light"
-                >
-                    ← Back
-                </a>
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-{{-- MAIN GRID --}}
-<div class="row g-3">
-
-    {{-- CUSTOMER --}}
-    <div class="col-lg-4">
-
-        <div class="mpesa-card">
-
-            <div class="mpesa-card-header">
-                Customer
-            </div>
-
-            <div class="mpesa-card-body">
-
-                <div class="mb-3">
-
-                    <div class="mpesa-label">
-                        Name
-                    </div>
-
-                    <div class="mpesa-value">
-                        {{ $customerName }}
-                    </div>
-
-                </div>
-
-                <div class="mb-3">
-
-                    <div class="mpesa-label">
-                        Phone
-                    </div>
-
-                    <div class="mpesa-value">
-                        {{ $mpesaTransaction->phone_number ?: '—' }}
-                    </div>
-
-                </div>
-
-                <div class="mb-3">
-
-                    <div class="mpesa-label">
-                        Bill Reference
-                    </div>
-
-                    <div class="mpesa-value">
-                        {{ $mpesaTransaction->bill_ref_number ?: '—' }}
-                    </div>
-
-                </div>
-
-                <div>
-
-                    <div class="mpesa-label">
-                        Transaction Time
-                    </div>
-
-                    <div class="mpesa-value">
-                        {{ $mpesaTransaction->trans_time ?: '—' }}
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    {{-- TRANSACTION --}}
-    <div class="col-lg-4">
-
-        <div class="mpesa-card">
-
-            <div class="mpesa-card-header">
-                Transaction Details
-            </div>
-
-            <div class="mpesa-card-body">
-
-                <div class="row g-3">
-
-                    <div class="col-6">
-
-                        <div class="mpesa-label">
-                            Type
-                        </div>
-
-                        <div class="mpesa-value">
-                            {{ $mpesaTransaction->transaction_type ?: '—' }}
-                        </div>
-
-                    </div>
-
-                    <div class="col-6">
-
-                        <div class="mpesa-label">
-                            Short Code
-                        </div>
-
-                        <div class="mpesa-value">
-                            {{ $mpesaTransaction->business_short_code ?: '—' }}
-                        </div>
-
-                    </div>
-
-                    <div class="col-6">
-
-                        <div class="mpesa-label">
-                            Classification
-                        </div>
-
-                        <div>
-                            <span class="badge bg-light text-dark border">
-                                {{ $classificationLabel }}
-                            </span>
-                        </div>
-
-                    </div>
-
-                    <div class="col-6">
-
-                        <div class="mpesa-label">
-                            Invoice
-                        </div>
-
-                        <div class="mpesa-value">
-                            {{ $mpesaTransaction->invoice_number ?: '—' }}
-                        </div>
-
-                    </div>
-
-                    <div class="col-6">
-
-                        <div class="mpesa-label">
-                            Org. Balance
-                        </div>
-
-                        <div class="mpesa-value">
-                            {{ $mpesaTransaction->org_account_balance ?: '—' }}
-                        </div>
-
-                    </div>
-
-                    <div class="col-6">
-
-                        <div class="mpesa-label">
-                            Received
-                        </div>
-
-                        <div class="mpesa-mini">
-                            {{ $mpesaTransaction->received_at?->format('d/m/Y H:i') ?: '—' }}
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    {{-- DONOR --}}
-    <div class="col-lg-4">
-
-        <div class="mpesa-card">
-
-            <div class="mpesa-card-header">
-                Donor Matching
-            </div>
-
-            <div class="mpesa-card-body">
-
-                @if($mpesaTransaction->donor)
-
-                    <div class="mpesa-match">
-
-                        <div class="mpesa-label">
-                            Matched Donor
-                        </div>
-
-                        <strong>
-                            {{ $mpesaTransaction->donor->name }}
-                        </strong>
-
-                        @if($mpesaTransaction->donor->phone)
-
-                            <div class="mpesa-mini">
-                                {{ $mpesaTransaction->donor->phone }}
-                            </div>
-
-                        @endif
-
-                    </div>
-
-                @elseif($matchedDonor)
-
-                    <div class="mpesa-match">
-
-                        <div class="mpesa-label">
-                            Possible Match
-                        </div>
-
-                        <strong>
-                            {{ $matchedDonor->name }}
-                        </strong>
-
-                        @if($matchedDonor->phone)
-
-                            <div class="mpesa-mini">
-                                {{ $matchedDonor->phone }}
-                            </div>
-
-                        @endif
-
-                        @if($mpesaTransaction->status === 'pending_review')
-
-                            <button
-                                type="button"
-                                class="btn btn-sm btn-primary mt-2"
-                                onclick="document.getElementById('donor_id').value='{{ $matchedDonor->id }}'"
-                            >
-                                Use This Donor
-                            </button>
-
-                        @endif
-
-                    </div>
-
-                @else
-
-                    <div class="text-muted small">
-                        No donor match found for this phone number.
-                    </div>
-
-                @endif
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-{{-- REVIEW --}}
-@if($mpesaTransaction->status === 'pending_review')
-
-    <div class="mpesa-review mt-3">
-
-        <div class="d-flex justify-content-between align-items-center mb-3">
 
             <div>
+                <div class="requisition-breadcrumb">
+                    <a href="{{ route('admin.mpesa-transactions.index') }}">
+                        M-Pesa Transactions
+                    </a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>Details</span>
+                </div>
 
-                <strong>
-                    Review Transaction
-                </strong>
+                <h1 class="requisition-page-title">Transaction Details</h1>
+                <p class="requisition-page-subtitle">
+                    Transaction reference: {{ $mpesaTransaction->transaction_id }}
+                </p>
+            </div>
+        </div>
 
-                <div class="mpesa-mini">
-                    Confirm the classification and donor before posting.
+        <div class="requisition-header-right">
+            <a href="{{ route('admin.mpesa-transactions.index') }}"
+               class="requisition-cancel-button">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <x-message></x-message>
+
+    {{-- TRANSACTION OVERVIEW --}}
+    <div class="requisition-section mb-3">
+        <div class="p-3 p-md-4">
+            <div class="row align-items-center g-3">
+
+                <div class="col-md-5">
+                    <div class="text-muted small mb-1">Amount received</div>
+                    <div class="h2 fw-bold mb-0">
+                        KES {{ number_format((float) $mpesaTransaction->amount, 2) }}
+                    </div>
+                    <div class="text-muted small mt-2">
+                        {{ $mpesaTransaction->transaction_id }}
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <div class="text-muted small mb-2">Status</div>
+                    <span class="mpesa-status mpesa-status-{{ $statusClass }}">
+                        {{ $statusLabel }}
+                    </span>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="text-muted small mb-1">Date received</div>
+                    <div class="fw-semibold">
+                        {{ $mpesaTransaction->received_at?->format('d M Y') ?: '—' }}
+                    </div>
+                    <div class="text-muted small">
+                        {{ $mpesaTransaction->received_at?->format('h:i A') ?: '—' }}
+                    </div>
                 </div>
 
             </div>
-
-            <span class="mpesa-status mpesa-status-warning">
-                Action Required
-            </span>
-
         </div>
+    </div>
 
+    {{-- INFORMATION --}}
+    <div class="row g-3">
 
-        <form
-            method="POST"
-            id="confirm-form"
-            action="{{ route(
-                'admin.mpesa-transactions.confirm',
-                $mpesaTransaction
-            ) }}"
-        >
-
-            @csrf
-
-            <div class="row g-3">
-
-                <div class="col-lg-3">
-
-                    <label class="form-label small">
-                        Classification
-                    </label>
-
-                    <select
-                        name="classification"
-                        class="form-select mpesa-input"
-                        required
-                    >
-                        <option value="">
-                            Select
-                        </option>
-
-                        <option value="donation">
-                            Donation
-                        </option>
-
-                        <option value="payment">
-                            Payment
-                        </option>
-
-                        <option value="refund">
-                            Refund
-                        </option>
-
-                        <option value="other">
-                            Other
-                        </option>
-
-                        <option value="unclassified">
-                            Unclassified
-                        </option>
-
-                    </select>
-
+        {{-- CUSTOMER --}}
+        <div class="col-lg-4">
+            <div class="requisition-section h-100">
+                <div class="requisition-section-header">
+                    <div class="requisition-section-heading">
+                        Customer
+                    </div>
                 </div>
 
+                <div class="p-3">
+                    <div class="mb-3">
+                        <div class="text-muted small">Name</div>
+                        <div class="fw-semibold">{{ $customerName }}</div>
+                    </div>
 
-                <div class="col-lg-5">
+                    <div class="mb-3">
+                        <div class="text-muted small">Phone</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->phone_number ?: '—' }}
+                        </div>
+                    </div>
 
-                    <label class="form-label small">
+                    <div class="mb-3">
+                        <div class="text-muted small">Bill reference</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->bill_ref_number ?: '—' }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-muted small">Transaction time</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->trans_time ?: '—' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- PAYMENT --}}
+        <div class="col-lg-4">
+            <div class="requisition-section h-100">
+                <div class="requisition-section-header">
+                    <div class="requisition-section-heading">
+                        Payment Details
+                    </div>
+                </div>
+
+                <div class="p-3">
+                    <div class="mb-3">
+                        <div class="text-muted small">Transaction type</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->transaction_type ?: '—' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Classification</div>
+                        <div class="fw-semibold">{{ $classificationLabel }}</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Business short code</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->business_short_code ?: '—' }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small">Invoice number</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->invoice_number ?: '—' }}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-muted small">Organisation balance</div>
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->org_account_balance ?: '—' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- DONOR --}}
+        <div class="col-lg-4">
+            <div class="requisition-section h-100">
+                <div class="requisition-section-header">
+                    <div class="requisition-section-heading">
                         Donor
-                    </label>
-
-                    <select
-                        name="donor_id"
-                        id="donor_id"
-                        class="form-select mpesa-input"
-                    >
-
-                        <option value="">
-                            Select donor
-                        </option>
-
-                        @foreach($donors as $donor)
-
-                            <option
-                                value="{{ $donor->id }}"
-                                @selected(
-                                    $mpesaTransaction->donor_id == $donor->id
-                                )
-                            >
-                                {{ $donor->name }}
-                                @if($donor->phone)
-                                    — {{ $donor->phone }}
-                                @endif
-                            </option>
-
-                        @endforeach
-
-                    </select>
-
+                    </div>
                 </div>
 
+                <div class="p-3">
 
-                <div class="col-lg-4">
+                    @if($mpesaTransaction->donor)
+                        <div class="fw-semibold">
+                            {{ $mpesaTransaction->donor->name }}
+                        </div>
 
-                    <label class="form-label small">
-                        Notes
-                    </label>
+                        <div class="text-muted small mt-1">
+                            {{ $mpesaTransaction->donor->phone ?: 'No phone number' }}
+                        </div>
 
-                    <input
-                        type="text"
-                        name="notes"
-                        class="form-control mpesa-input"
-                        placeholder="Optional note"
-                    >
+                        <div class="text-success small mt-3">
+                            <i class="fas fa-check-circle"></i>
+                            Donor matched
+                        </div>
+
+                    @elseif($matchedDonor)
+                        <div class="text-muted small mb-2">Suggested match</div>
+
+                        <div class="fw-semibold">
+                            {{ $matchedDonor->name }}
+                        </div>
+
+                        <div class="text-muted small mt-1">
+                            {{ $matchedDonor->phone ?: 'No phone number' }}
+                        </div>
+
+                        @if($mpesaTransaction->status === 'pending_review')
+                            <button
+                                type="button"
+                                class="requisition-save-button mt-3"
+                                onclick="document.getElementById('donor_id').value='{{ $matchedDonor->id }}'">
+                                Use donor
+                            </button>
+                        @endif
+
+                    @else
+                        <div class="text-muted small py-2">
+                            No matching donor found.
+                        </div>
+                    @endif
 
                 </div>
-
             </div>
-
-
-            <div class="d-flex justify-content-end gap-2 mt-3">
-
-                <button
-                    type="submit"
-                    class="requisition-add-button"
-                >
-                    ✓ Confirm Transaction
-                </button>
-
-                <button
-                    type="submit"
-                    form="reject-form"
-                    class="btn btn-outline-danger mpesa-action"
-                    onclick="return confirm(
-                        'Are you sure you want to reject this transaction?'
-                    );"
-                >
-                    Reject
-                </button>
-
-            </div>
-
-        </form>
-
-
-        <form
-            method="POST"
-            id="reject-form"
-            action="{{ route(
-                'admin.mpesa-transactions.reject',
-                $mpesaTransaction
-            ) }}"
-        >
-            @csrf
-        </form>
-
-    </div>
-
-@else
-
-    <div class="mt-3">
-
-        <div class="alert alert-secondary mb-0">
-            This transaction has already been reviewed.
-
-            @if($mpesaTransaction->reviewedBy)
-                Reviewed by
-                <strong>{{ $mpesaTransaction->reviewedBy->name }}</strong>.
-            @endif
         </div>
 
     </div>
 
-@endif
+    {{-- REVIEW --}}
+    @if($mpesaTransaction->status === 'pending_review')
 
+        <div class="requisition-section mt-3">
 
-{{-- LINKED DONATION --}}
-@if($mpesaTransaction->donation)
+            <div class="requisition-section-header">
+                <div class="requisition-section-heading">
+                    Review Transaction
+                </div>
+                <span class="mpesa-status mpesa-status-warning">
+                    Pending Action
+                </span>
+            </div>
 
-    <div class="text-end mt-2">
+            <div class="p-3 p-md-4">
 
-        <small class="text-muted">
-            Linked Donation:
-        </small>
+                <p class="text-muted small mb-3">
+                    Confirm the classification and donor before processing this transaction.
+                </p>
 
-        <a href="{{ route(
-            'admin.donations.show',
-            $mpesaTransaction->donation
-        ) }}">
-            {{ $mpesaTransaction->donation->donation_number }}
-        </a>
+                <form method="POST"
+                      id="confirm-form"
+                      action="{{ route('admin.mpesa-transactions.confirm', $mpesaTransaction) }}">
+                    @csrf
 
-    </div>
+                    <div class="row g-3">
 
-@endif
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Classification</label>
+                            <select name="classification" class="form-select requisition-input" required>
+                                <option value="">Select classification</option>
+                                @foreach(['donation' => 'Donation', 'payment' => 'Payment', 'refund' => 'Refund', 'other' => 'Other', 'unclassified' => 'Unclassified'] as $value => $label)
+                                    <option value="{{ $value }}"
+                                        @selected($mpesaTransaction->classification === $value)>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
 
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Donor</label>
+                            <select name="donor_id" id="donor_id" class="form-select requisition-input">
+                                <option value="">Select donor</option>
+                                @foreach($donors as $donor)
+                                    <option value="{{ $donor->id }}"
+                                        @selected($mpesaTransaction->donor_id == $donor->id)>
+                                        {{ $donor->name }}{{ $donor->phone ? ' — '.$donor->phone : '' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Notes</label>
+                            <input type="text"
+                                   name="notes"
+                                   class="form-control requisition-input"
+                                   placeholder="Optional review note">
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+                        <button type="submit" class="requisition-add-button">
+                            <i class="fas fa-check"></i>
+                            Confirm Transaction
+                        </button>
+
+                        <button type="submit"
+                                form="reject-form"
+                                class="requisition-cancel-button"
+                                onclick="return confirm('Are you sure you want to reject this transaction?');">
+                            <i class="fas fa-times"></i>
+                            Reject
+                        </button>
+
+                    </div>
+                </form>
+
+                <form method="POST"
+                      id="reject-form"
+                      action="{{ route('admin.mpesa-transactions.reject', $mpesaTransaction) }}">
+                    @csrf
+                </form>
+
+            </div>
+        </div>
+
+    @else
+
+        <div class="requisition-section mt-3">
+            <div class="p-3">
+                <div class="fw-semibold">Review completed</div>
+                <div class="text-muted small mt-1">
+                    This transaction has already been reviewed.
+                    @if($mpesaTransaction->reviewedBy)
+                        Reviewed by <strong>{{ $mpesaTransaction->reviewedBy->name }}</strong>.
+                    @endif
+                </div>
+            </div>
+        </div>
+
+    @endif
+
+    {{-- LINKED DONATION --}}
+    @if($mpesaTransaction->donation)
+        <div class="requisition-section mt-3">
+            <div class="p-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <div class="text-muted small">Linked donation</div>
+                    <div class="fw-semibold">
+                        {{ $mpesaTransaction->donation->donation_number }}
+                    </div>
+                </div>
+
+                <a href="{{ route('admin.donations.show', $mpesaTransaction->donation) }}"
+                   class="requisition-save-button">
+                    View Donation <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    @endif
 
 </div>
 
