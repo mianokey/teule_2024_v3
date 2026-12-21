@@ -16,7 +16,7 @@
 
     <title>TEULE KENYA || ADMIN</title>
 
-    <link rel="shortcut icon" href="{{ asset('.../assets/img/logo.png') }}" />
+    <link rel="shortcut icon" href="{{ asset('admin-assets/images/logo.png') }}" />
     <link rel="stylesheet" href="{{ asset('admin-assets/css/backend-plugin.min.css') }}">
     <link rel="stylesheet" href="{{ asset('admin-assets/css/backend.css?v=2.0.0') }}">
     <link rel="stylesheet" href="{{ asset('admin-assets/vendor/@fortawesome/fontawesome-free/css/all.min.css') }}">
