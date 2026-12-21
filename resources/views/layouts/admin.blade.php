@@ -1683,7 +1683,6 @@
 
     <script src="{{ asset('admin-assets/js/slider.js') }}"></script>
 
-    <script src="{{ asset('admin-assets/vendor/emoji-picker-element/index.js') }}" type="module"></script>
 
     <script src="{{ asset('admin-assets/js/app.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
