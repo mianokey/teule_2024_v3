@@ -1,411 +1,209 @@
 @extends('layouts.admin')
 
-@section('content')
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
 
-<style>
-    .mpesa-page {
-        --mpesa-primary: #0b1f3a;
-        --mpesa-accent: #00a884;
-        --mpesa-border: #e7ebf0;
-        --mpesa-muted: #7b8794;
-        --mpesa-bg: #f6f8fb;
-    }
-
-    .mpesa-shell {
-        max-width: 1500px;
-        margin: 0 auto;
-    }
-
-    /* Header */
-    .mpesa-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 15px;
-        margin-bottom: 14px;
-    }
-
-    .mpesa-title {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .mpesa-icon {
-        width: 38px;
-        height: 38px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #0b1f3a, #123d68);
-        color: #fff;
-        font-size: 16px;
-        box-shadow: 0 5px 15px rgba(11, 31, 58, .15);
-    }
-
-    .mpesa-title h5 {
-        margin: 0;
-        font-weight: 700;
-        color: var(--mpesa-primary);
-        letter-spacing: -.2px;
-    }
-
-    .mpesa-title small {
-        color: var(--mpesa-muted);
-        font-size: 11px;
-    }
-
-    /* Summary */
-    .mpesa-summary {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 10px;
-        margin-bottom: 14px;
-    }
-
-    .summary-card {
-        background: #fff;
-        border: 1px solid var(--mpesa-border);
-        border-radius: 10px;
-        padding: 11px 14px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-height: 66px;
-    }
-
-    .summary-label {
-        font-size: 10px;
-        text-transform: uppercase;
-        letter-spacing: .7px;
-        color: var(--mpesa-muted);
-        font-weight: 700;
-    }
-
-    .summary-value {
-        font-size: 19px;
-        line-height: 1.2;
-        font-weight: 700;
-        color: var(--mpesa-primary);
-        margin-top: 2px;
-    }
-
-    .summary-dot {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f1f5f9;
-        color: var(--mpesa-primary);
-        font-size: 12px;
-    }
-
-    .summary-card.pending .summary-dot {
-        background: #fff8df;
-        color: #a87800;
-    }
-
-    .summary-card.confirmed .summary-dot {
-        background: #eaf8f3;
-        color: #008765;
-    }
-
-    .summary-card.amount .summary-dot {
-        background: #edf4ff;
-        color: #2764ad;
-    }
-
-    /* Main card */
-    .mpesa-card {
-        background: #fff;
-        border: 1px solid var(--mpesa-border);
-        border-radius: 12px;
-        overflow: hidden;
-        box-shadow: 0 5px 20px rgba(15, 23, 42, .035);
-    }
-
-    .mpesa-card-top {
-        padding: 10px 14px;
-        border-bottom: 1px solid var(--mpesa-border);
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-    }
-
-    .mpesa-card-top span {
-        font-size: 11px;
-        color: var(--mpesa-muted);
-    }
-
-    .mpesa-card-top strong {
-        font-size: 13px;
-        color: var(--mpesa-primary);
-    }
-
-    /* Table */
-    .mpesa-table {
-        margin: 0;
-        border: 0 !important;
-    }
-
-    .mpesa-table thead th {
-        background: #fafbfc;
-        border-top: 0;
-        border-bottom: 1px solid var(--mpesa-border);
-        color: #7a8694;
-        font-size: 9px;
-        text-transform: uppercase;
-        letter-spacing: .65px;
-        font-weight: 700;
-        padding: 9px 10px;
-        white-space: nowrap;
-    }
-
-    .mpesa-table tbody td {
-        padding: 9px 10px;
-        border-color: #eef1f4;
-        font-size: 12px;
-        color: #344054;
-        vertical-align: middle;
-        white-space: nowrap;
-    }
-
-    .mpesa-table tbody tr {
-        transition: background .15s ease;
-    }
-
-    .mpesa-table tbody tr:hover {
-        background: #fafcff;
-    }
-
-    .transaction-id {
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 11px;
-        font-weight: 700;
-        color: #17385f;
-    }
-
-    .donor-name {
-        font-weight: 600;
-        color: #26384d;
-    }
-
-    .phone-number,
-    .reference {
-        color: #667085;
-        font-size: 11px;
-    }
-
-    .amount {
-        font-weight: 700;
-        color: #142b46;
-    }
-
-    .date-main {
-        font-size: 11px;
-        font-weight: 600;
-        color: #44546a;
-    }
-
-    .date-time {
-        font-size: 10px;
-        color: #98a2b3;
-    }
-
-    /* Pills */
-    .mpesa-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        border-radius: 20px;
-        padding: 4px 8px;
-        font-size: 9px;
-        font-weight: 700;
-        letter-spacing: .15px;
-        border: 1px solid transparent;
-    }
-
-    .mpesa-pill-dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: currentColor;
-    }
-
-    .pill-donation {
-        color: #087f5b;
-        background: #eaf8f3;
-        border-color: #d5f0e7;
-    }
-
-    .pill-payment {
-        color: #2864a8;
-        background: #edf4ff;
-        border-color: #dce9fa;
-    }
-
-    .pill-refund {
-        color: #936d00;
-        background: #fff8df;
-        border-color: #f7eabd;
-    }
-
-    .pill-other {
-        color: #667085;
-        background: #f2f4f7;
-        border-color: #e5e7eb;
-    }
-
-    .pill-unclassified {
-        color: #667085;
-        background: #fff;
-        border-color: #d9dee5;
-    }
-
-    .pill-confirmed {
-        color: #087f5b;
-        background: #eaf8f3;
-        border-color: #d5f0e7;
-    }
-
-    .pill-rejected {
-        color: #b42318;
-        background: #fff0ef;
-        border-color: #fbd5d2;
-    }
-
-    .pill-pending {
-        color: #936d00;
-        background: #fff8df;
-        border-color: #f7eabd;
-    }
-
-    /* View button */
-    .mpesa-view-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 5px;
-        min-width: 56px;
-        height: 29px;
-        padding: 0 9px;
-        border-radius: 7px;
-        font-size: 10px;
-        font-weight: 700;
-        text-decoration: none;
-        color: #fff !important;
-        background: linear-gradient(135deg, #0b1f3a, #174a78);
-        border: 0;
-        box-shadow: 0 3px 8px rgba(11, 31, 58, .12);
-        transition: all .15s ease;
-    }
-
-    .mpesa-view-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 5px 12px rgba(11, 31, 58, .18);
-    }
-
-    /* Empty state */
-    .mpesa-empty {
-        padding: 55px 20px;
-        text-align: center;
-    }
-
-    .mpesa-empty-icon {
-        width: 46px;
-        height: 46px;
-        border-radius: 12px;
-        margin: 0 auto 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f1f4f8;
-        color: #8090a0;
-        font-size: 18px;
-    }
-
-    .mpesa-empty h6 {
-        margin-bottom: 4px;
-        color: #344054;
-        font-weight: 700;
-    }
-
-    .mpesa-empty p {
-        margin: 0;
-        color: #98a2b3;
-        font-size: 11px;
-    }
-
-    /* Responsive */
-    @media (max-width: 1100px) {
-        .mpesa-summary {
-            grid-template-columns: repeat(2, 1fr);
+    <style>
+        .mpesa-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
         }
 
-        .mpesa-table {
-            min-width: 1050px;
-        }
-    }
-
-    @media (max-width: 576px) {
-        .mpesa-summary {
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
+        .mpesa-summary-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-width: 0;
         }
 
-        .summary-card {
-            padding: 9px 10px;
-        }
-
-        .summary-value {
+        .mpesa-summary-icon {
+            width: 42px;
+            height: 42px;
+            flex: 0 0 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            background: #f0f2fa;
+            color: #00096A;
             font-size: 16px;
         }
 
-        .summary-dot {
-            width: 26px;
-            height: 26px;
+        .mpesa-summary-label {
+            font-size: 11px;
+            color: #77778F;
+            font-weight: 600;
+            margin-bottom: 3px;
         }
 
-        .mpesa-header {
-            align-items: flex-start;
+        .mpesa-summary-value {
+            font-size: 19px;
+            font-weight: 700;
+            color: #00096A;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
         }
 
-        .mpesa-title h5 {
-            font-size: 14px;
+        .mpesa-transaction-number {
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 700;
+            color: #00096A;
+            overflow-wrap: anywhere;
         }
-    }
 
-    .mpesa-reminder-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    border-radius: 12px;
-    padding: 3px 7px;
-    font-size: 9px;
-    font-weight: 700;
-    white-space: nowrap;
-}
+        .mpesa-donor-name {
+            font-weight: 600;
+            color: #24243D;
+        }
 
-.reminder-none {
-    color: #667085;
-    background: #f2f4f7;
-}
+        .mpesa-secondary-text {
+            display: block;
+            color: #77778F;
+            font-size: 11px;
+            margin-top: 3px;
+        }
 
-.reminder-1 {
-    color: #936d00;
-    background: #fff8df;
-}
+        .mpesa-amount {
+            font-weight: 700;
+            color: #24243D;
+            white-space: nowrap;
+        }
 
-.reminder-2 {
-    color: #087f5b;
-    background: #eaf8f3;
-}
+        .mpesa-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+            border: 1px solid transparent;
+        }
 
-</style>
+        .mpesa-pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .pill-donation,
+        .pill-confirmed,
+        .reminder-2 {
+            color: #087f5b;
+            background: #eaf8f3;
+            border-color: #d5f0e7;
+        }
+
+        .pill-payment {
+            color: #2864a8;
+            background: #edf4ff;
+            border-color: #dce9fa;
+        }
+
+        .pill-refund,
+        .pill-pending,
+        .reminder-1 {
+            color: #936d00;
+            background: #fff8df;
+            border-color: #f7eabd;
+        }
+
+        .pill-other,
+        .pill-rejected {
+            color: #b42318;
+            background: #fff0ef;
+            border-color: #fbd5d2;
+        }
+
+        .pill-unclassified,
+        .reminder-none {
+            color: #667085;
+            background: #f2f4f7;
+            border-color: #e5e7eb;
+        }
+
+        .mpesa-reminder-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .mpesa-empty-state {
+            padding: 45px 20px;
+            text-align: center;
+        }
+
+        .mpesa-empty-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            border-radius: 12px;
+            background: #f0f2fa;
+            color: #00096A;
+            font-size: 20px;
+        }
+
+        .mpesa-empty-state h5 {
+            color: #24243D;
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .mpesa-empty-state p {
+            color: #77778F;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        @media (max-width: 992px) {
+            .mpesa-summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 576px) {
+            .mpesa-summary-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .mpesa-summary-item {
+                gap: 8px;
+            }
+
+            .mpesa-summary-icon {
+                width: 34px;
+                height: 34px;
+                flex-basis: 34px;
+                font-size: 13px;
+            }
+
+            .mpesa-summary-value {
+                font-size: 15px;
+            }
+
+            .mpesa-summary-label {
+                font-size: 9px;
+            }
+        }
+    </style>
+@endpush
+
+@section('content')
 
 @php
     $totalTransactions = $transactions->count();
@@ -423,340 +221,376 @@
     );
 @endphp
 
-<div class="mpesa-page">
-    <div class="mpesa-shell">
+<div class="store-requisition-page">
 
-        {{-- Header --}}
-        <div class="mpesa-header">
+    {{-- PAGE HEADER --}}
+    <div class="requisition-page-header">
 
-            <div class="mpesa-title">
+        <div class="requisition-header-content">
 
-                <div class="mpesa-icon">
-                    <i class="fas fa-mobile-alt"></i>
-                </div>
-
-                <div>
-                    <h5>M-Pesa Transactions</h5>
-                    <small>Review and classify incoming Paybill transactions</small>
-                </div>
-
+            <div class="requisition-header-icon">
+                <i class="fa fa-mobile-alt"></i>
             </div>
 
-        </div>
-
-        <x-message></x-message>
-
-        {{-- Summary --}}
-        <div class="mpesa-summary">
-
-            <div class="summary-card">
-
-                <div>
-                    <div class="summary-label">
-                        Transactions
-                    </div>
-
-                    <div class="summary-value">
-                        {{ number_format($totalTransactions) }}
-                    </div>
+            <div>
+                <div class="requisition-breadcrumb">
+                    <span>Finance</span>
+                    <span>/</span>
+                    <span>M-Pesa Transactions</span>
                 </div>
 
-                <div class="summary-dot">
-                    <i class="fas fa-receipt"></i>
-                </div>
+                <h1 class="requisition-page-title">
+                    M-Pesa Transactions
+                </h1>
 
+                <p class="requisition-page-subtitle">
+                    Review and classify incoming Paybill transactions.
+                </p>
             </div>
-
-            <div class="summary-card pending">
-
-                <div>
-                    <div class="summary-label">
-                        Pending Review
-                    </div>
-
-                    <div class="summary-value">
-                        {{ number_format($pendingCount) }}
-                    </div>
-                </div>
-
-                <div class="summary-dot">
-                    <i class="fas fa-clock"></i>
-                </div>
-
-            </div>
-
-            <div class="summary-card confirmed">
-
-                <div>
-                    <div class="summary-label">
-                        Confirmed
-                    </div>
-
-                    <div class="summary-value">
-                        {{ number_format($confirmedCount) }}
-                    </div>
-                </div>
-
-                <div class="summary-dot">
-                    <i class="fas fa-check"></i>
-                </div>
-
-            </div>
-
-            <div class="summary-card amount">
-
-                <div>
-                    <div class="summary-label">
-                        Total Value
-                    </div>
-
-                    <div class="summary-value">
-                        KES {{ number_format($totalAmount, 0) }}
-                    </div>
-                </div>
-
-                <div class="summary-dot">
-                    <i class="fas fa-coins"></i>
-                </div>
-
-            </div>
-
-        </div>
-
-        {{-- Transactions --}}
-        <div class="mpesa-card">
-
-            <div class="mpesa-card-top">
-
-                <div>
-                    <strong>Transaction Stream</strong>
-                </div>
-
-                <span>
-                    Latest transactions first
-                </span>
-
-            </div>
-
-            @if($transactions->count())
-
-                <div class="table-responsive">
-
-                    <table class="table mpesa-table align-middle">
-
-                        <thead>
-
-                            <tr>
-                                <th>Date</th>
-                                <th>Transaction</th>
-                                <th>Donor / Name</th>
-                                <th>Phone</th>
-                                <th>Amount</th>
-                                <th>Reference</th>
-                                <th>Classification</th>
-                                <th>Reminder</th>
-                                <th>Status</th>
-                                <th class="text-end">Action</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            @foreach($transactions as $transaction)
-
-                                @php
-                                    $displayName = $transaction->donor
-                                        ? $transaction->donor->name
-                                        : trim(
-                                            ($transaction->first_name ?? '') . ' ' .
-                                            ($transaction->middle_name ?? '') . ' ' .
-                                            ($transaction->last_name ?? '')
-                                        );
-
-                                    $displayName = $displayName ?: 'Unknown';
-
-                                    $classification = $transaction->classification;
-
-                                    $classificationConfig = match ($classification) {
-                                        'donation' => [
-                                            'class' => 'pill-donation',
-                                            'label' => 'Donation',
-                                        ],
-                                        'payment' => [
-                                            'class' => 'pill-payment',
-                                            'label' => 'Payment',
-                                        ],
-                                        'refund' => [
-                                            'class' => 'pill-refund',
-                                            'label' => 'Refund',
-                                        ],
-                                        'other' => [
-                                            'class' => 'pill-other',
-                                            'label' => 'Other',
-                                        ],
-                                        default => [
-                                            'class' => 'pill-unclassified',
-                                            'label' => 'Unclassified',
-                                        ],
-                                    };
-
-                                    $statusConfig = match ($transaction->status) {
-                                        'confirmed' => [
-                                            'class' => 'pill-confirmed',
-                                            'label' => 'Confirmed',
-                                        ],
-                                        'rejected' => [
-                                            'class' => 'pill-rejected',
-                                            'label' => 'Rejected',
-                                        ],
-                                        default => [
-                                            'class' => 'pill-pending',
-                                            'label' => 'Pending Review',
-                                        ],
-                                    };
-                                @endphp
-
-                                <tr>
-
-                                    {{-- Date --}}
-                                    <td>
-                                        @if($transaction->received_at)
-                                            <div class="date-main">
-                                                {{ $transaction->received_at->format('d/m/Y') }}
-                                            </div>
-
-                                            <div class="date-time">
-                                                {{ $transaction->received_at->format('H:i') }}
-                                            </div>
-                                        @else
-                                            <span class="text-muted">—</span>
-                                        @endif
-                                    </td>
-
-                                    {{-- Transaction --}}
-                                    <td>
-                                        <span class="transaction-id">
-                                            {{ $transaction->transaction_id }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Donor --}}
-                                    <td>
-                                        <span class="donor-name">
-                                            {{ $displayName }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Phone --}}
-                                    <td>
-                                        <span class="phone-number">
-                                            {{ $transaction->phone_number ?: '—' }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Amount --}}
-                                    <td>
-                                        <span class="amount">
-                                            KES {{ number_format((float) $transaction->amount, 2) }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Reference --}}
-                                    <td>
-                                        <span class="reference">
-                                            {{ $transaction->bill_ref_number ?: '—' }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Classification --}}
-                                    <td>
-                                        <span class="mpesa-pill {{ $classificationConfig['class'] }}">
-                                            <span class="mpesa-pill-dot"></span>
-                                            {{ $classificationConfig['label'] }}
-                                        </span>
-                                    </td>
-
-                                    <td>
-    @if($transaction->status !== 'pending_review')
-        <span class="text-muted" style="font-size:10px;">
-            —
-        </span>
-    @elseif($transaction->review_reminder_2_sent_at)
-        <span class="mpesa-reminder-pill reminder-2">
-            <i class="fas fa-check-double"></i>
-            2 sent
-        </span>
-    @elseif($transaction->review_reminder_1_sent_at)
-        <span class="mpesa-reminder-pill reminder-1">
-            <i class="fas fa-bell"></i>
-            1 sent
-        </span>
-    @else
-        <span class="mpesa-reminder-pill reminder-none">
-            <i class="fas fa-minus"></i>
-            None
-        </span>
-    @endif
-</td>
-
-
-                                    {{-- Status --}}
-                                    <td>
-                                        <span class="mpesa-pill {{ $statusConfig['class'] }}">
-                                            <span class="mpesa-pill-dot"></span>
-                                            {{ $statusConfig['label'] }}
-                                        </span>
-                                    </td>
-
-                                    {{-- Action --}}
-                                    <td class="text-end">
-
-                                        <a href="{{ route(
-                                            'admin.mpesa-transactions.show',
-                                            $transaction
-                                        ) }}"
-                                           class="mpesa-view-btn">
-
-                                            <i class="fas fa-arrow-right"></i>
-                                            View
-
-                                        </a>
-
-                                    </td>
-
-                                </tr>
-
-                            @endforeach
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-            @else
-
-                <div class="mpesa-empty">
-
-                    <div class="mpesa-empty-icon">
-                        <i class="fas fa-mobile-alt"></i>
-                    </div>
-
-                    <h6>No M-Pesa transactions</h6>
-
-                    <p>
-                        Transactions received through the M-Pesa callback
-                        will appear here for review.
-                    </p>
-
-                </div>
-
-            @endif
 
         </div>
 
     </div>
+
+    {{-- MESSAGES --}}
+    <x-message></x-message>
+
+    {{-- SUMMARY --}}
+    <div class="requisition-section">
+
+        <div class="requisition-section-header">
+
+            <div class="requisition-section-heading">
+
+                <div class="requisition-section-icon">
+                    <i class="fa fa-chart-bar"></i>
+                </div>
+
+                <div>
+                    <h5>Transaction Overview</h5>
+                    <p>Summary of the available M-Pesa transactions.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="requisition-details-body">
+
+            <div class="mpesa-summary-grid">
+
+                <div class="mpesa-summary-item">
+                    <div class="mpesa-summary-icon">
+                        <i class="fa fa-receipt"></i>
+                    </div>
+
+                    <div>
+                        <div class="mpesa-summary-label">
+                            Transactions
+                        </div>
+
+                        <div class="mpesa-summary-value">
+                            {{ number_format($totalTransactions) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mpesa-summary-item">
+                    <div class="mpesa-summary-icon">
+                        <i class="fa fa-clock"></i>
+                    </div>
+
+                    <div>
+                        <div class="mpesa-summary-label">
+                            Pending Review
+                        </div>
+
+                        <div class="mpesa-summary-value">
+                            {{ number_format($pendingCount) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mpesa-summary-item">
+                    <div class="mpesa-summary-icon">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+
+                    <div>
+                        <div class="mpesa-summary-label">
+                            Confirmed
+                        </div>
+
+                        <div class="mpesa-summary-value">
+                            {{ number_format($confirmedCount) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mpesa-summary-item">
+                    <div class="mpesa-summary-icon">
+                        <i class="fa fa-coins"></i>
+                    </div>
+
+                    <div>
+                        <div class="mpesa-summary-label">
+                            Total Value
+                        </div>
+
+                        <div class="mpesa-summary-value">
+                            KES {{ number_format($totalAmount, 0) }}
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {{-- TRANSACTION RECORDS --}}
+    <div class="requisition-section">
+
+        <div class="requisition-section-header">
+
+            <div class="requisition-section-heading">
+
+                <div class="requisition-section-icon">
+                    <i class="fa fa-table"></i>
+                </div>
+
+                <div>
+                    <h5>M-Pesa Transaction Records</h5>
+
+                    <p>
+                        {{ number_format($totalTransactions) }}
+                        {{ $totalTransactions === 1 ? 'record' : 'records' }}
+                        <span class="mx-1">·</span>
+                        Latest transactions first
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+        @if($transactions->count())
+
+            <div class="requisition-list-table-wrapper">
+
+                <table class="requisition-list-table">
+
+                    <thead>
+                        <tr>
+                            <th style="min-width: 125px;">Date</th>
+                            <th style="min-width: 150px;">Transaction</th>
+                            <th style="min-width: 170px;">Donor / Name</th>
+                            <th style="min-width: 130px;">Phone</th>
+                            <th style="min-width: 140px;">Amount</th>
+                            <th style="min-width: 120px;">Reference</th>
+                            <th style="min-width: 130px;">Classification</th>
+                            <th style="min-width: 100px;">Reminder</th>
+                            <th style="min-width: 130px;">Status</th>
+                            <th style="width: 100px;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach($transactions as $transaction)
+
+                            @php
+                                $displayName = $transaction->donor
+                                    ? $transaction->donor->name
+                                    : trim(
+                                        ($transaction->first_name ?? '') . ' ' .
+                                        ($transaction->middle_name ?? '') . ' ' .
+                                        ($transaction->last_name ?? '')
+                                    );
+
+                                $displayName = $displayName ?: 'Unknown';
+
+                                $classificationConfig = match ($transaction->classification) {
+                                    'donation' => [
+                                        'class' => 'pill-donation',
+                                        'label' => 'Donation',
+                                    ],
+                                    'payment' => [
+                                        'class' => 'pill-payment',
+                                        'label' => 'Payment',
+                                    ],
+                                    'refund' => [
+                                        'class' => 'pill-refund',
+                                        'label' => 'Refund',
+                                    ],
+                                    'other' => [
+                                        'class' => 'pill-other',
+                                        'label' => 'Other',
+                                    ],
+                                    default => [
+                                        'class' => 'pill-unclassified',
+                                        'label' => 'Unclassified',
+                                    ],
+                                };
+
+                                $statusConfig = match ($transaction->status) {
+                                    'confirmed' => [
+                                        'class' => 'pill-confirmed',
+                                        'label' => 'Confirmed',
+                                    ],
+                                    'rejected' => [
+                                        'class' => 'pill-rejected',
+                                        'label' => 'Rejected',
+                                    ],
+                                    default => [
+                                        'class' => 'pill-pending',
+                                        'label' => 'Pending Review',
+                                    ],
+                                };
+                            @endphp
+
+                            <tr>
+
+                                {{-- DATE --}}
+                                <td>
+                                    @if($transaction->received_at)
+                                        <span class="requisition-list-date">
+                                            {{ $transaction->received_at->format('d M Y') }}
+                                        </span>
+
+                                        <span class="mpesa-secondary-text">
+                                            {{ $transaction->received_at->format('H:i') }}
+                                        </span>
+                                    @else
+                                        <span class="text-muted">—</span>
+                                    @endif
+                                </td>
+
+                                {{-- TRANSACTION ID --}}
+                                <td>
+                                    <span class="mpesa-transaction-number">
+                                        {{ $transaction->transaction_id }}
+                                    </span>
+                                </td>
+
+                                {{-- DONOR --}}
+                                <td>
+                                    <span class="mpesa-donor-name">
+                                        {{ $displayName }}
+                                    </span>
+                                </td>
+
+                                {{-- PHONE --}}
+                                <td>
+                                    <span class="mpesa-secondary-text" style="margin-top: 0;">
+                                        {{ $transaction->phone_number ?: '—' }}
+                                    </span>
+                                </td>
+
+                                {{-- AMOUNT --}}
+                                <td>
+                                    <span class="mpesa-amount">
+                                        KES {{ number_format((float) $transaction->amount, 2) }}
+                                    </span>
+                                </td>
+
+                                {{-- REFERENCE --}}
+                                <td>
+                                    <span class="mpesa-secondary-text" style="margin-top: 0;">
+                                        {{ $transaction->bill_ref_number ?: '—' }}
+                                    </span>
+                                </td>
+
+                                {{-- CLASSIFICATION --}}
+                                <td>
+                                    <span class="mpesa-pill {{ $classificationConfig['class'] }}">
+                                        <span class="mpesa-pill-dot"></span>
+                                        {{ $classificationConfig['label'] }}
+                                    </span>
+                                </td>
+
+                                {{-- REMINDER --}}
+                                <td>
+                                    @if($transaction->status !== 'pending_review')
+
+                                        <span class="text-muted">—</span>
+
+                                    @elseif($transaction->review_reminder_2_sent_at)
+
+                                        <span class="mpesa-reminder-pill reminder-2">
+                                            <i class="fa fa-check-double"></i>
+                                            2 sent
+                                        </span>
+
+                                    @elseif($transaction->review_reminder_1_sent_at)
+
+                                        <span class="mpesa-reminder-pill reminder-1">
+                                            <i class="fa fa-bell"></i>
+                                            1 sent
+                                        </span>
+
+                                    @else
+
+                                        <span class="mpesa-reminder-pill reminder-none">
+                                            <i class="fa fa-minus"></i>
+                                            None
+                                        </span>
+
+                                    @endif
+                                </td>
+
+                                {{-- STATUS --}}
+                                <td>
+                                    <span class="mpesa-pill {{ $statusConfig['class'] }}">
+                                        <span class="mpesa-pill-dot"></span>
+                                        {{ $statusConfig['label'] }}
+                                    </span>
+                                </td>
+
+                                {{-- ACTION --}}
+                                <td>
+                                    <a href="{{ route('admin.mpesa-transactions.show', $transaction) }}"
+                                       class="requisition-save-button"
+                                       style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;text-decoration:none;white-space:nowrap;">
+
+                                        <i class="fa fa-eye"></i>
+                                        View
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        @endforeach
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        @else
+
+            {{-- EMPTY STATE --}}
+            <div class="mpesa-empty-state">
+
+                <div class="mpesa-empty-icon">
+                    <i class="fa fa-mobile-alt"></i>
+                </div>
+
+                <h5>No M-Pesa Transactions</h5>
+
+                <p>
+                    Transactions received through the M-Pesa callback
+                    will appear here for review.
+                </p>
+
+            </div>
+
+        @endif
+
+    </div>
+
 </div>
 
 @endsection
