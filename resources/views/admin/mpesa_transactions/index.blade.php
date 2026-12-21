@@ -2,8 +2,6 @@
 
 @push('styles')
 <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
-
-
 @endpush
 
 @section('content')
@@ -253,7 +251,6 @@
 
                     <tr data-transaction-row="{{ $transaction->id }}">
 
-                        {{-- TRANSACTION ID --}}
                         <td>
                             <div class="requisition-list-number">
                                 <button type="button"
@@ -265,7 +262,6 @@
                             </div>
                         </td>
 
-                        {{-- DATE RECEIVED --}}
                         <td>
                             <span class="requisition-list-date">
                                 {{ $transaction->received_at
@@ -274,7 +270,6 @@
                             </span>
                         </td>
 
-                        {{-- DONOR --}}
                         <td data-cell="donor">
 
                             @if($transaction->donor)
@@ -291,21 +286,18 @@
 
                         </td>
 
-                        {{-- BILL REFERENCE --}}
                         <td>
                             <span class="requisition-list-purpose">
                                 {{ $transaction->bill_ref_number ?: '—' }}
                             </span>
                         </td>
 
-                        {{-- AMOUNT --}}
                         <td>
                             <strong>
                                 KES {{ number_format((float) $transaction->amount, 2) }}
                             </strong>
                         </td>
 
-                        {{-- CLASSIFICATION --}}
                         <td data-cell="classification">
                             <span class="requisition-list-status
                                 @if($transaction->classification === 'donation')
@@ -324,7 +316,6 @@
                             </span>
                         </td>
 
-                        {{-- STATUS --}}
                         <td data-cell="status">
                             <span class="requisition-list-status
                                 @if($transaction->status === 'confirmed')
@@ -343,7 +334,6 @@
                             </span>
                         </td>
 
-                        {{-- REVIEWED BY --}}
                         <td data-cell="reviewed-by">
 
                             @if($transaction->reviewedBy)
@@ -358,7 +348,6 @@
 
                         </td>
 
-                        {{-- ACTIONS --}}
                         <td>
                             <div class="requisition-list-actions">
 
@@ -426,7 +415,6 @@
 
         </div>
 
-        {{-- SCROLL INDICATOR --}}
         @if($transactions->count() > 8)
             <div class="requisition-scroll-hint">
                 <i class="fa fa-arrows-alt-v"></i>
@@ -566,6 +554,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function showNotice(message, type = 'success') {
+
         const existing = modalBody.querySelector('.mpesa-ajax-alert');
 
         if (existing) existing.remove();
@@ -583,39 +572,17 @@ document.addEventListener('DOMContentLoaded', function () {
             .replace(/\b\w/g, letter => letter.toUpperCase());
     }
 
-    /*
-    |--------------------------------------------------------------------------
-    | EXTRACT MODAL CONTENT
-    |--------------------------------------------------------------------------
-    | Supports:
-    | 1. Direct modal partial response.
-    | 2. Full HTML show page containing .mpesa-modal-content.
-    */
-
     function extractModalContent(html) {
 
         const parser = new DOMParser();
         const documentResponse = parser.parseFromString(html, 'text/html');
 
-        // Direct partial response.
         const directContent = documentResponse.querySelector('.mpesa-modal-content');
 
         if (directContent) {
             return directContent.outerHTML;
         }
 
-        // Full show page response.
-        const fullPageContent = documentResponse.querySelector(
-            '#mpesaTransactionModalBody .mpesa-modal-content, ' +
-            '.modal-body .mpesa-modal-content, ' +
-            '.mpesa-modal-content'
-        );
-
-        if (fullPageContent) {
-            return fullPageContent.outerHTML;
-        }
-
-        // Detect login or authentication page.
         const pageTitle = documentResponse.title || '';
 
         if (
@@ -627,7 +594,6 @@ document.addEventListener('DOMContentLoaded', function () {
             );
         }
 
-        // Do not inject the entire admin layout into the modal.
         throw new Error(
             'The server returned a page without the M-Pesa modal content. Check the show() controller response.'
         );
@@ -696,11 +662,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 throw new Error('The server returned an empty response.');
             }
 
-            const modalContent = extractModalContent(html);
-
-            modalBody.innerHTML = modalContent;
-
-            // Make sure the modal starts at the top.
+            modalBody.innerHTML = extractModalContent(html);
             modalBody.scrollTop = 0;
 
         } catch (error) {
@@ -783,7 +745,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
             const donor = document.createElement('div');
             donor.className = 'requisition-list-number';
-            donor.textContent = result.donor_name || 'Unassigned';
+
+            if (result.donor_name && result.donor_url) {
+
+                const link = document.createElement('a');
+                link.href = result.donor_url;
+                link.textContent = result.donor_name;
+
+                donor.appendChild(link);
+
+            } else {
+
+                donor.textContent = result.donor_name || 'Unassigned';
+            }
 
             donorCell.replaceChildren(donor);
         }
@@ -800,12 +774,6 @@ document.addEventListener('DOMContentLoaded', function () {
             reviewedCell.replaceChildren(reviewer);
         }
     }
-
-    /*
-    |--------------------------------------------------------------------------
-    | UPDATE MODAL STATUS
-    |--------------------------------------------------------------------------
-    */
 
     function updateModalStatus(status) {
 
@@ -864,93 +832,106 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
+    modalBody.addEventListener('submit', async function (event) {
 
-modalBody.addEventListener('submit', async function (event) {
+        const form = event.target.closest('.mpesa-review-form');
 
-    const form = event.target.closest('.mpesa-review-form');
+        if (!form) return;
 
-    if (!form) return;
+        event.preventDefault();
 
-    event.preventDefault();
+        if (form.dataset.processing === 'true') return;
 
-    if (!confirm('Are you sure you want to confirm this M-Pesa transaction?')) {
-        return;
-    }
+        if (!confirm('Are you sure you want to confirm this M-Pesa transaction?')) {
+            return;
+        }
 
-    const submitButton = form.querySelector('[type="submit"]');
-    const rejectButton = form.querySelector('.mpesa-reject-button');
+        const submitButton = form.querySelector('[type="submit"]');
+        const rejectButton = form.querySelector('.mpesa-reject-button');
 
-    if (!submitButton) return;
+        if (!submitButton) return;
 
-    const originalText = submitButton.innerHTML;
+        const originalText = submitButton.innerHTML;
 
-    submitButton.disabled = true;
+        form.dataset.processing = 'true';
 
-    if (rejectButton) rejectButton.disabled = true;
+        submitButton.disabled = true;
 
-    submitButton.innerHTML =
-        '<i class="fa fa-spinner fa-spin"></i> Processing...';
+        if (rejectButton) rejectButton.disabled = true;
 
-    try {
-
-        const response = await fetch(form.action, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: {
-                'Accept': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest'
-            },
-            body: new FormData(form)
-        });
-
-        const responseText = await response.text();
-
-        let result;
+        submitButton.innerHTML =
+            '<i class="fa fa-spinner fa-spin"></i> Processing...';
 
         try {
-            result = JSON.parse(responseText);
-        } catch (parseError) {
 
-            console.error('Invalid JSON response:', responseText);
+            const response = await fetch(form.action, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: new FormData(form)
+            });
 
-            throw new Error(
-                'The server returned an invalid response. Check the Laravel logs for details.'
+            const responseText = await response.text();
+
+            let result;
+
+            try {
+                result = JSON.parse(responseText);
+            } catch (parseError) {
+
+                console.error('Invalid confirmation response:', responseText);
+
+                throw new Error(
+                    'The server returned an invalid response. Please check the Laravel log.'
+                );
+            }
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Unable to confirm transaction.'
+                );
+            }
+
+            /*
+             * Update the table before closing the modal.
+             */
+            updateTransactionRow(result);
+
+            /*
+             * Close the modal only after the server confirms success.
+             */
+            showNotice(
+                result.message || 'Transaction confirmed successfully.',
+                'success'
             );
-        }
 
-        if (!response.ok || !result.success) {
-            throw new Error(
-                result.message || 'Unable to confirm transaction.'
+            // Allow the success notice to be visible briefly,
+            // then close the modal.
+            setTimeout(function () {
+                modal.hide();
+            }, 400);
+
+        } catch (error) {
+
+            console.error('M-Pesa confirmation error:', error);
+
+            showNotice(
+                error.message || 'An error occurred while confirming the transaction.',
+                'danger'
             );
+
+            form.dataset.processing = 'false';
+
+            submitButton.disabled = false;
+
+            if (rejectButton) rejectButton.disabled = false;
+
+            submitButton.innerHTML = originalText;
         }
-
-        updateTransactionRow(result);
-
-        updateModalStatus(result.status);
-
-        replaceReviewSection(
-            result.message || 'Transaction confirmed successfully.'
-        );
-
-        showNotice(
-            result.message || 'Transaction confirmed successfully.'
-        );
-
-    } catch (error) {
-
-        console.error('M-Pesa confirmation error:', error);
-
-        showNotice(error.message, 'danger');
-
-        submitButton.disabled = false;
-
-        if (rejectButton) rejectButton.disabled = false;
-
-        submitButton.innerHTML = originalText;
-    }
-});
-
-
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -965,6 +946,8 @@ modalBody.addEventListener('submit', async function (event) {
         if (!button) return;
 
         event.preventDefault();
+
+        if (button.dataset.processing === 'true') return;
 
         if (!confirm('Are you sure you want to reject this M-Pesa transaction?')) {
             return;
@@ -998,6 +981,7 @@ modalBody.addEventListener('submit', async function (event) {
             return;
         }
 
+        button.dataset.processing = 'true';
         button.disabled = true;
         confirmButton.disabled = true;
 
@@ -1020,7 +1004,20 @@ modalBody.addEventListener('submit', async function (event) {
                 })
             });
 
-            const result = await response.json();
+            const responseText = await response.text();
+
+            let result;
+
+            try {
+                result = JSON.parse(responseText);
+            } catch (parseError) {
+
+                console.error('Invalid rejection response:', responseText);
+
+                throw new Error(
+                    'The server returned an invalid response. Please check the Laravel log.'
+                );
+            }
 
             if (!response.ok || !result.success) {
                 throw new Error(
@@ -1047,6 +1044,7 @@ modalBody.addEventListener('submit', async function (event) {
 
             showNotice(error.message, 'danger');
 
+            button.dataset.processing = 'false';
             button.disabled = false;
             confirmButton.disabled = false;
 
