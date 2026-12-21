@@ -175,223 +175,202 @@ private function findMatchedDonor(
     return null;
 }
 
-    /**
-     * Confirm and classify an M-Pesa transaction.
-     */
-    public function confirm(
-        Request $request,
-        MpesaTransaction $mpesaTransaction,
-        DonationThankYouService $thankYouService
-    ) {
-if ($mpesaTransaction->status !== 'pending_review') {
-    if ($request->expectsJson()) {
-        return response()->json([
-            'success' => false,
-            'message' => 'This transaction has already been reviewed.',
-        ], 422);
+  
+/**
+ * Confirm and classify an M-Pesa transaction.
+ */
+public function confirm(
+    Request $request,
+    MpesaTransaction $mpesaTransaction,
+    DonationThankYouService $thankYouService
+) {
+    // Prevent an already-reviewed transaction from being processed again.
+    if ($mpesaTransaction->status !== 'pending_review') {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'This transaction has already been reviewed.',
+            ], 422);
+        }
+
+        return redirect()
+            ->route('admin.mpesa-transactions.show', $mpesaTransaction)
+            ->with('error', 'This transaction has already been reviewed.');
     }
 
-    if ($request->expectsJson()) {
-    $mpesaTransaction->refresh()->load(['donor', 'reviewedBy']);
+    $validated = $request->validate([
+        'classification' => [
+            'required',
+            Rule::in([
+                'donation',
+                'payment',
+                'refund',
+                'other',
+                'unclassified',
+            ]),
+        ],
 
-    return response()->json([
-        'success' => true,
-        'message' => 'M-Pesa transaction confirmed successfully.',
-        'status' => $mpesaTransaction->status,
-        'classification' => $mpesaTransaction->classification,
-        'donor_name' => $mpesaTransaction->donor?->name ?: 'Unassigned',
-        'reviewed_by' => $mpesaTransaction->reviewedBy?->name ?: 'Not reviewed',
+        'donor_id' => [
+            'nullable',
+            'integer',
+            'exists:donors,id',
+        ],
+
+        'notes' => [
+            'nullable',
+            'string',
+        ],
     ]);
-}
 
-return redirect()
-    ->route('admin.mpesa-transactions.show', $mpesaTransaction)
-    ->with('success', 'M-Pesa transaction confirmed successfully.');
+    try {
+        DB::transaction(function () use (
+            $mpesaTransaction,
+            $validated,
+            $thankYouService
+        ) {
+            $donation = null;
 
-}
+            /**
+             * Only a transaction classified as a donation
+             * becomes a Donation record.
+             */
+            if ($validated['classification'] === 'donation') {
 
+                $donationDate = now();
 
-        $validated = $request->validate([
-            'classification' => [
-                'required',
-                Rule::in([
-                    'donation',
-                    'payment',
-                    'refund',
-                    'other',
-                    'unclassified',
-                ]),
-            ],
-
-            'donor_id' => [
-                'nullable',
-                'integer',
-                'exists:donors,id',
-            ],
-
-            'notes' => [
-                'nullable',
-                'string',
-            ],
-        ]);
-
-        try {
-            DB::transaction(function () use (
-                $mpesaTransaction,
-                $validated,
-                $thankYouService
-            ) {
-                $donation = null;
-
-                /*
-                 * Only a transaction classified as a donation
-                 * becomes a Donation record.
-                 */
-                if ($validated['classification'] === 'donation') {
-
-                    $donationDate = now();
-
-                    if ($mpesaTransaction->trans_time) {
-                        try {
-                            $donationDate = Carbon::createFromFormat(
-                                'YmdHis',
-                                $mpesaTransaction->trans_time
-                            );
-                        } catch (Throwable $e) {
-                            // Keep current date if the M-Pesa
-                            // transaction time cannot be parsed.
-                        }
+                if ($mpesaTransaction->trans_time) {
+                    try {
+                        $donationDate = Carbon::createFromFormat(
+                            'YmdHis',
+                            $mpesaTransaction->trans_time
+                        );
+                    } catch (Throwable $e) {
+                        // Keep current date if the transaction time cannot be parsed.
                     }
-
-/*
- * Generate the next donation number before creating
- * the donation because donation_number is required
- * by the database.
- */
-$nextDonationId = (Donation::max('id') ?? 0) + 1;
-
-$donationNumber = 'DON-' . str_pad(
-    $nextDonationId,
-    6,
-    '0',
-    STR_PAD_LEFT
-);
-
-$donation = Donation::create([
-    'donation_number' => $donationNumber,
-
-    'donor_id' => $validated['donor_id'] ?? null,
-
-    'type' => 'cash',
-
-    'source' => 'mpesa',
-
-    'classification' => 'donation',
-
-    'amount' => $mpesaTransaction->amount,
-
-    'currency' => 'KES',
-
-    'donation_date' => $donationDate,
-
-    'purpose' => $mpesaTransaction->bill_ref_number,
-
-    'reference' => $mpesaTransaction->transaction_id,
-
-    'payment_reference' => $mpesaTransaction->transaction_id,
-
-    'description' =>
-        'M-Pesa Paybill donation. Transaction ID: '
-        . $mpesaTransaction->transaction_id,
-
-    'notes' => $validated['notes'] ?? null,
-
-    'received_by' => auth()->id(),
-]);
-
-                    /*
-                     * Generate the normal Teule donation number
-                     * using the newly-created donation ID.
-                     */
-                    $donation->update([
-                        'donation_number' =>
-                            'DON-' . str_pad(
-                                $donation->id,
-                                6,
-                                '0',
-                                STR_PAD_LEFT
-                            ),
-                    ]);
-
-                    /*
-                     * Link the M-Pesa transaction to the
-                     * newly-created donation.
-                     */
-                    $mpesaTransaction->donation_id = $donation->id;
                 }
 
-                /*
-                 * Update the M-Pesa transaction review information.
+                /**
+                 * Generate the next donation number before creating
+                 * the donation because donation_number is required.
                  */
-                $mpesaTransaction->update([
+                $nextDonationId = (Donation::max('id') ?? 0) + 1;
+
+                $donationNumber = 'DON-' . str_pad(
+                    $nextDonationId,
+                    6,
+                    '0',
+                    STR_PAD_LEFT
+                );
+
+                $donation = Donation::create([
+                    'donation_number' => $donationNumber,
                     'donor_id' => $validated['donor_id'] ?? null,
-
-                    'classification' =>
-                        $validated['classification'],
-
-                    'status' => 'confirmed',
-
-                    'reviewed_by' => auth()->id(),
-
-                    'reviewed_at' => now(),
-
+                    'type' => 'cash',
+                    'source' => 'mpesa',
+                    'classification' => 'donation',
+                    'amount' => $mpesaTransaction->amount,
+                    'currency' => 'KES',
+                    'donation_date' => $donationDate,
+                    'purpose' => $mpesaTransaction->bill_ref_number,
+                    'reference' => $mpesaTransaction->transaction_id,
+                    'payment_reference' => $mpesaTransaction->transaction_id,
+                    'description' =>
+                        'M-Pesa Paybill donation. Transaction ID: '
+                        . $mpesaTransaction->transaction_id,
                     'notes' => $validated['notes'] ?? null,
-
-                    'donation_id' => $donation?->id,
+                    'received_by' => auth()->id(),
                 ]);
 
-                /*
-                 * Schedule the existing thank-you workflow
-                 * only for actual donations.
-                 *
-                 * This preserves the existing 30-second delay
-                 * and SMS/email behaviour.
+                /**
+                 * Generate the normal Teule donation number
+                 * using the newly-created donation ID.
                  */
-                if ($donation) {
-                    $thankYouService->createForDonation(
-                        $donation
-                    );
-                }
-            });
+                $donation->update([
+                    'donation_number' => 'DON-' . str_pad(
+                        $donation->id,
+                        6,
+                        '0',
+                        STR_PAD_LEFT
+                    ),
+                ]);
 
-            return redirect()
-                ->route(
-                    'admin.mpesa-transactions.show',
-                    $mpesaTransaction
-                )
-                ->with(
-                    'success',
-                    'M-Pesa transaction confirmed successfully.'
-                );
-
-        } catch (Throwable $e) {
-            report($e);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'The M-Pesa transaction could not be confirmed. No changes were saved.',
-                ], 500);
+                // Link the M-Pesa transaction to the donation.
+                $mpesaTransaction->donation_id = $donation->id;
             }
 
-            return redirect()
-                ->route('admin.mpesa-transactions.show', $mpesaTransaction)
-                ->with(
-                    'error',
-                    'The M-Pesa transaction could not be confirmed. No changes were saved.'
-                );
+            /**
+             * Update M-Pesa transaction review information.
+             */
+            $mpesaTransaction->update([
+                'donor_id' => $validated['donor_id'] ?? null,
+                'classification' => $validated['classification'],
+                'status' => 'confirmed',
+                'reviewed_by' => auth()->id(),
+                'reviewed_at' => now(),
+                'notes' => $validated['notes'] ?? null,
+                'donation_id' => $donation?->id,
+            ]);
+
+            /**
+             * Schedule the existing thank-you workflow
+             * only for actual donations.
+             */
+            if ($donation) {
+                $thankYouService->createForDonation($donation);
+            }
+        });
+
+        // Refresh the transaction and its related records.
+        $mpesaTransaction->refresh()->load([
+            'donor',
+            'reviewedBy',
+        ]);
+
+        /**
+         * AJAX requests must receive JSON, not a redirect.
+         */
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'M-Pesa transaction confirmed successfully.',
+                'id' => $mpesaTransaction->id,
+                'status' => $mpesaTransaction->status,
+                'classification' => $mpesaTransaction->classification,
+                'donor_name' => $mpesaTransaction->donor?->name ?: 'Unassigned',
+                'reviewed_by' => $mpesaTransaction->reviewedBy?->name ?: 'Not reviewed',
+                'donation_id' => $mpesaTransaction->donation_id,
+            ]);
         }
+
+        // Normal browser form submission.
+        return redirect()
+            ->route(
+                'admin.mpesa-transactions.show',
+                $mpesaTransaction
+            )
+            ->with(
+                'success',
+                'M-Pesa transaction confirmed successfully.'
+            );
+
+    } catch (Throwable $e) {
+        report($e);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The M-Pesa transaction could not be confirmed. Please check the Laravel log.',
+            ], 500);
+        }
+
+        return redirect()
+            ->route('admin.mpesa-transactions.show', $mpesaTransaction)
+            ->with(
+                'error',
+                'The M-Pesa transaction could not be confirmed. Please check the Laravel log.'
+            );
     }
+}
 
     /**
      * Reject an M-Pesa transaction.
