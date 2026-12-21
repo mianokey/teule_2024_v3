@@ -80,11 +80,12 @@ public function index(Request $request)
         $query->whereNull('donor_id');
     }
 
-    $transactions = $query
-        ->latest('received_at')
-        ->latest('id')
-        ->paginate(20)
-        ->withQueryString();
+$transactions = $query
+    ->orderByRaw("CASE WHEN status = 'NOT_CONFIRMED' THEN 0 ELSE 1 END")
+    ->orderByDesc('received_at')
+    ->paginate(20)
+    ->withQueryString();
+    
 
     $donors = Donor::orderBy('name')->get();
 
