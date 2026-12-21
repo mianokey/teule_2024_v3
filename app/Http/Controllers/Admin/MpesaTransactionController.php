@@ -81,11 +81,12 @@ public function index(Request $request)
     }
 
 $transactions = $query
-    ->orderByRaw("CASE WHEN status = 'NOT_CONFIRMED' THEN 0 ELSE 1 END")
+    ->orderByRaw("CASE WHEN status = 'PENDING_REVIEW' THEN 0 ELSE 1 END")
     ->orderByDesc('received_at')
     ->paginate(20)
     ->withQueryString();
     
+
 
     $donors = Donor::orderBy('name')->get();
 
