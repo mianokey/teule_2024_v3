@@ -31,7 +31,7 @@
     <link rel="stylesheet" href="{{ asset('admin-assets/vendor/mapbox/mapbox-gl.css') }}">
     <!-- Include Selectize CSS -->
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('admin-assets/css/stores.css?v=2.0.2') }}">
+    <link rel="stylesheet" href="{{ asset('admin-assets/css/stores.css?v=2.0.3') }}">
 
     <style>
         :root { --teule-navy:#00096A; --teule-orange:#EF4700; --teule-ink:#17213f; --teule-muted:#7b849d; --teule-line:#e8ebf3; }

@@ -864,77 +864,93 @@ document.addEventListener('DOMContentLoaded', function () {
     |--------------------------------------------------------------------------
     */
 
-    modalBody.addEventListener('submit', async function (event) {
 
-        const form = event.target.closest('.mpesa-review-form');
+modalBody.addEventListener('submit', async function (event) {
 
-        if (!form) return;
+    const form = event.target.closest('.mpesa-review-form');
 
-        event.preventDefault();
+    if (!form) return;
 
-        if (!confirm('Are you sure you want to confirm this M-Pesa transaction?')) {
-            return;
-        }
+    event.preventDefault();
 
-        const submitButton = form.querySelector('[type="submit"]');
-        const rejectButton = form.querySelector('.mpesa-reject-button');
+    if (!confirm('Are you sure you want to confirm this M-Pesa transaction?')) {
+        return;
+    }
 
-        if (!submitButton) return;
+    const submitButton = form.querySelector('[type="submit"]');
+    const rejectButton = form.querySelector('.mpesa-reject-button');
 
-        const originalText = submitButton.innerHTML;
+    if (!submitButton) return;
 
-        submitButton.disabled = true;
+    const originalText = submitButton.innerHTML;
 
-        if (rejectButton) rejectButton.disabled = true;
+    submitButton.disabled = true;
 
-        submitButton.innerHTML =
-            '<i class="fa fa-spinner fa-spin"></i> Processing...';
+    if (rejectButton) rejectButton.disabled = true;
+
+    submitButton.innerHTML =
+        '<i class="fa fa-spinner fa-spin"></i> Processing...';
+
+    try {
+
+        const response = await fetch(form.action, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: new FormData(form)
+        });
+
+        const responseText = await response.text();
+
+        let result;
 
         try {
+            result = JSON.parse(responseText);
+        } catch (parseError) {
 
-            const response = await fetch(form.action, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: new FormData(form)
-            });
+            console.error('Invalid JSON response:', responseText);
 
-            const result = await response.json();
-
-            if (!response.ok || !result.success) {
-                throw new Error(
-                    result.message || 'Unable to confirm transaction.'
-                );
-            }
-
-            updateTransactionRow(result);
-
-            updateModalStatus(result.status);
-
-            replaceReviewSection(
-                result.message || 'Transaction confirmed successfully.'
+            throw new Error(
+                'The server returned an invalid response. Check the Laravel logs for details.'
             );
-
-            showNotice(
-                result.message || 'Transaction confirmed successfully.'
-            );
-
-        } catch (error) {
-
-            console.error('M-Pesa confirmation error:', error);
-
-            showNotice(error.message, 'danger');
-
-            submitButton.disabled = false;
-
-            if (rejectButton) rejectButton.disabled = false;
-
-            submitButton.innerHTML = originalText;
         }
-    });
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || 'Unable to confirm transaction.'
+            );
+        }
+
+        updateTransactionRow(result);
+
+        updateModalStatus(result.status);
+
+        replaceReviewSection(
+            result.message || 'Transaction confirmed successfully.'
+        );
+
+        showNotice(
+            result.message || 'Transaction confirmed successfully.'
+        );
+
+    } catch (error) {
+
+        console.error('M-Pesa confirmation error:', error);
+
+        showNotice(error.message, 'danger');
+
+        submitButton.disabled = false;
+
+        if (rejectButton) rejectButton.disabled = false;
+
+        submitButton.innerHTML = originalText;
+    }
+});
+
+
 
     /*
     |--------------------------------------------------------------------------
