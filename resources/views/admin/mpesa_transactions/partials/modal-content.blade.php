@@ -14,6 +14,9 @@
     $selectedDonorId = $mpesaTransaction->donor_id
         ?? ($matchedDonor?->id ?? null);
 
+    $donation = $mpesaTransaction->donation;
+    $donationDonorId = $donation?->donor_id;
+
     $statusLabel = match ($mpesaTransaction->status) {
         'confirmed' => 'Confirmed',
         'rejected' => 'Rejected',
@@ -65,9 +68,6 @@
         </div>
 
     </div>
-
-
-
 
 
     {{-- =====================================================
@@ -295,16 +295,20 @@
     {{-- =====================================================
          LINKED DONATION
     ====================================================== --}}
-    @if($mpesaTransaction->donation)
+    @if($donation)
 
         <div class="mpesa-linked-donation">
             <i class="fa fa-download"></i>
 
             <span>This transaction is linked to a donation.</span>
 
-            <a href="{{ route('admin.donors.statement', $mpesaTransaction->donation->donor_id) }}">
-                Download donor statement
-            </a>
+            @if($donationDonorId)
+                <a href="{{ route('admin.donors.statement', ['donor' => $donationDonorId]) }}">
+                    Download donor statement
+                </a>
+            @else
+                <span>No donor is assigned to this donation.</span>
+            @endif
         </div>
 
     @endif
