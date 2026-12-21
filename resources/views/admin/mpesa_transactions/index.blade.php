@@ -1,229 +1,18 @@
 @extends('layouts.admin')
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
 
-    <style>
-        .mpesa-summary-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 15px;
-            margin-bottom: 20px;
-        }
+<link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
 
-        .mpesa-summary-item {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            min-width: 0;
-        }
-
-        .mpesa-summary-icon {
-            width: 42px;
-            height: 42px;
-            flex: 0 0 42px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            background: #f0f2fa;
-            color: #00096A;
-            font-size: 16px;
-        }
-
-        .mpesa-summary-label {
-            font-size: 11px;
-            color: #77778F;
-            font-weight: 600;
-            margin-bottom: 3px;
-        }
-
-        .mpesa-summary-value {
-            font-size: 19px;
-            font-weight: 700;
-            color: #00096A;
-            line-height: 1.3;
-            overflow-wrap: anywhere;
-        }
-
-        .mpesa-transaction-number {
-            font-family: monospace;
-            font-size: 12px;
-            font-weight: 700;
-            color: #00096A;
-            overflow-wrap: anywhere;
-        }
-
-        .mpesa-donor-name {
-            font-weight: 600;
-            color: #24243D;
-        }
-
-        .mpesa-secondary-text {
-            display: block;
-            color: #77778F;
-            font-size: 11px;
-            margin-top: 3px;
-        }
-
-        .mpesa-amount {
-            font-weight: 700;
-            color: #24243D;
-            white-space: nowrap;
-        }
-
-        .mpesa-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 5px 9px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-            border: 1px solid transparent;
-        }
-
-        .mpesa-pill-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: currentColor;
-        }
-
-        .pill-donation,
-        .pill-confirmed,
-        .reminder-2 {
-            color: #087f5b;
-            background: #eaf8f3;
-            border-color: #d5f0e7;
-        }
-
-        .pill-payment {
-            color: #2864a8;
-            background: #edf4ff;
-            border-color: #dce9fa;
-        }
-
-        .pill-refund,
-        .pill-pending,
-        .reminder-1 {
-            color: #936d00;
-            background: #fff8df;
-            border-color: #f7eabd;
-        }
-
-        .pill-other,
-        .pill-rejected {
-            color: #b42318;
-            background: #fff0ef;
-            border-color: #fbd5d2;
-        }
-
-        .pill-unclassified,
-        .reminder-none {
-            color: #667085;
-            background: #f2f4f7;
-            border-color: #e5e7eb;
-        }
-
-        .mpesa-reminder-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 4px 8px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 700;
-            white-space: nowrap;
-        }
-
-        .mpesa-empty-state {
-            padding: 45px 20px;
-            text-align: center;
-        }
-
-        .mpesa-empty-icon {
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 12px;
-            border-radius: 12px;
-            background: #f0f2fa;
-            color: #00096A;
-            font-size: 20px;
-        }
-
-        .mpesa-empty-state h5 {
-            color: #24243D;
-            font-size: 15px;
-            font-weight: 700;
-            margin-bottom: 5px;
-        }
-
-        .mpesa-empty-state p {
-            color: #77778F;
-            font-size: 12px;
-            margin: 0;
-        }
-
-        @media (max-width: 992px) {
-            .mpesa-summary-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-            }
-        }
-
-        @media (max-width: 576px) {
-            .mpesa-summary-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 10px;
-            }
-
-            .mpesa-summary-item {
-                gap: 8px;
-            }
-
-            .mpesa-summary-icon {
-                width: 34px;
-                height: 34px;
-                flex-basis: 34px;
-                font-size: 13px;
-            }
-
-            .mpesa-summary-value {
-                font-size: 15px;
-            }
-
-            .mpesa-summary-label {
-                font-size: 9px;
-            }
-        }
-    </style>
 @endpush
 
 @section('content')
 
-@php
-    $totalTransactions = $transactions->count();
-
-    $pendingCount = $transactions
-        ->where('status', 'pending_review')
-        ->count();
-
-    $confirmedCount = $transactions
-        ->where('status', 'confirmed')
-        ->count();
-
-    $totalAmount = $transactions->sum(
-        fn ($transaction) => (float) $transaction->amount
-    );
-@endphp
-
 <div class="store-requisition-page">
 
-    {{-- PAGE HEADER --}}
+    {{-- =========================================================
+    PAGE HEADER
+    ========================================================= --}}
     <div class="requisition-page-header">
 
         <div class="requisition-header-content">
@@ -233,10 +22,11 @@
             </div>
 
             <div>
+
                 <div class="requisition-breadcrumb">
-                    <span>Finance</span>
+                    <span>M-Pesa</span>
                     <span>/</span>
-                    <span>M-Pesa Transactions</span>
+                    <span>Transaction Records</span>
                 </div>
 
                 <h1 class="requisition-page-title">
@@ -244,114 +34,258 @@
                 </h1>
 
                 <p class="requisition-page-subtitle">
-                    Review and classify incoming Paybill transactions.
+                    View, search and manage incoming M-Pesa transactions.
                 </p>
+
             </div>
 
         </div>
 
     </div>
 
-    {{-- MESSAGES --}}
+
+    {{-- =========================================================
+    MESSAGES
+    ========================================================= --}}
     <x-message></x-message>
 
-    {{-- SUMMARY --}}
-    <div class="requisition-section">
 
-        <div class="requisition-section-header">
+    {{-- =========================================================
+    ADVANCED M-PESA TRANSACTION FILTERS
+    ========================================================= --}}
+    <div class="requisition-section donation-filters-section">
 
-            <div class="requisition-section-heading">
+        <details class="donation-filters-details"
+            {{ request()->hasAny([
+                'search',
+                'date_from',
+                'date_to',
+                'donor_id',
+                'classification',
+                'status',
+                'amount_min',
+                'amount_max',
+                'donor_status'
+            ]) ? 'open' : '' }}>
 
-                <div class="requisition-section-icon">
-                    <i class="fa fa-chart-bar"></i>
+            <summary class="requisition-section-header donation-filters-summary">
+
+                <div class="requisition-section-heading">
+
+                    <div class="requisition-section-icon">
+                        <i class="fa fa-filter"></i>
+                    </div>
+
+                    <div>
+                        <h5>Search & Filter M-Pesa Transactions</h5>
+                        <p>Click to expand or collapse the transaction filters.</p>
+                    </div>
+
                 </div>
 
-                <div>
-                    <h5>Transaction Overview</h5>
-                    <p>Summary of the available M-Pesa transactions.</p>
+                <i class="fa fa-chevron-down donation-filters-chevron"></i>
+
+            </summary>
+
+
+            <div class="requisition-details-body donation-filters-body">
+
+                <div class="requisition-section">
+
+                    <div class="requisition-details-body">
+
+                        <form method="GET" action="{{ route('admin.mpesa-transactions.index') }}">
+
+                            {{-- General search --}}
+                            <div class="row mb-3">
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Search</label>
+                                    <input
+                                        type="text"
+                                        name="search"
+                                        value="{{ request('search') }}"
+                                        class="requisition-input"
+                                        placeholder="Transaction ID, bill reference, donor..."
+                                    >
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Date From</label>
+                                    <input
+                                        type="date"
+                                        name="date_from"
+                                        value="{{ request('date_from') }}"
+                                        class="requisition-input"
+                                    >
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Date To</label>
+                                    <input
+                                        type="date"
+                                        name="date_to"
+                                        value="{{ request('date_to') }}"
+                                        class="requisition-input"
+                                    >
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Donor</label>
+                                    <select name="donor_id" class="requisition-input">
+
+                                        <option value="">All Donors</option>
+
+                                        @foreach($donors as $donor)
+                                            <option
+                                                value="{{ $donor->id }}"
+                                                @selected((string) request('donor_id') === (string) $donor->id)
+                                            >
+                                                {{ $donor->name }}
+                                            </option>
+                                        @endforeach
+
+                                    </select>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Classification</label>
+                                    <select name="classification" class="requisition-input">
+
+                                        <option value="">All Classifications</option>
+
+                                        @foreach([
+                                            'donation' => 'Donation',
+                                            'payment' => 'Payment',
+                                            'refund' => 'Refund',
+                                            'other' => 'Other',
+                                            'unclassified' => 'Unclassified',
+                                        ] as $value => $label)
+
+                                            <option
+                                                value="{{ $value }}"
+                                                @selected(request('classification') === $value)
+                                            >
+                                                {{ $label }}
+                                            </option>
+
+                                        @endforeach
+
+                                    </select>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Transaction Status</label>
+                                    <select name="status" class="requisition-input">
+
+                                        <option value="">All Statuses</option>
+
+                                        <option value="pending_review" @selected(request('status') === 'pending_review')>
+                                            Pending Review
+                                        </option>
+
+                                        <option value="confirmed" @selected(request('status') === 'confirmed')>
+                                            Confirmed
+                                        </option>
+
+                                        <option value="rejected" @selected(request('status') === 'rejected')>
+                                            Rejected
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                            </div>
+
+
+                            {{-- Amount and donor assignment --}}
+                            <div class="row mb-3">
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Minimum Amount</label>
+                                    <input
+                                        type="number"
+                                        name="amount_min"
+                                        min="0"
+                                        step="0.01"
+                                        value="{{ request('amount_min') }}"
+                                        class="requisition-input"
+                                        placeholder="0.00"
+                                    >
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Maximum Amount</label>
+                                    <input
+                                        type="number"
+                                        name="amount_max"
+                                        min="0"
+                                        step="0.01"
+                                        value="{{ request('amount_max') }}"
+                                        class="requisition-input"
+                                        placeholder="No limit"
+                                    >
+                                </div>
+
+                                <div class="col-md-2">
+                                    <label class="requisition-field-label">Donor Assignment</label>
+                                    <select name="donor_status" class="requisition-input">
+
+                                        <option value="">All Transactions</option>
+
+                                        <option value="assigned" @selected(request('donor_status') === 'assigned')>
+                                            Donor Assigned
+                                        </option>
+
+                                        <option value="unassigned" @selected(request('donor_status') === 'unassigned')>
+                                            No Donor Assigned
+                                        </option>
+
+                                    </select>
+                                </div>
+
+                            </div>
+
+
+                            {{-- Actions --}}
+                            <div class="d-flex flex-wrap justify-content-end" style="gap: 10px;">
+
+                                <button type="submit" class="requisition-save-button">
+                                    <i class="fa fa-search"></i>
+                                    Apply Filters
+                                </button>
+
+                                <a
+                                    href="{{ route('admin.mpesa-transactions.index') }}"
+                                    class="requisition-cancel-button"
+                                    style="display:inline-flex;align-items:center;justify-content:center;gap:6px;"
+                                >
+                                    <i class="fa fa-times"></i>
+                                    Clear Filters
+                                </a>
+
+                            </div>
+
+                        </form>
+
+                    </div>
+
                 </div>
 
             </div>
 
-        </div>
-
-        <div class="requisition-details-body">
-
-            <div class="mpesa-summary-grid">
-
-                <div class="mpesa-summary-item">
-                    <div class="mpesa-summary-icon">
-                        <i class="fa fa-receipt"></i>
-                    </div>
-
-                    <div>
-                        <div class="mpesa-summary-label">
-                            Transactions
-                        </div>
-
-                        <div class="mpesa-summary-value">
-                            {{ number_format($totalTransactions) }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mpesa-summary-item">
-                    <div class="mpesa-summary-icon">
-                        <i class="fa fa-clock"></i>
-                    </div>
-
-                    <div>
-                        <div class="mpesa-summary-label">
-                            Pending Review
-                        </div>
-
-                        <div class="mpesa-summary-value">
-                            {{ number_format($pendingCount) }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mpesa-summary-item">
-                    <div class="mpesa-summary-icon">
-                        <i class="fa fa-check-circle"></i>
-                    </div>
-
-                    <div>
-                        <div class="mpesa-summary-label">
-                            Confirmed
-                        </div>
-
-                        <div class="mpesa-summary-value">
-                            {{ number_format($confirmedCount) }}
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mpesa-summary-item">
-                    <div class="mpesa-summary-icon">
-                        <i class="fa fa-coins"></i>
-                    </div>
-
-                    <div>
-                        <div class="mpesa-summary-label">
-                            Total Value
-                        </div>
-
-                        <div class="mpesa-summary-value">
-                            KES {{ number_format($totalAmount, 0) }}
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-        </div>
+        </details>
 
     </div>
 
-    {{-- TRANSACTION RECORDS --}}
+
+    {{-- =========================================================
+    M-PESA TRANSACTION LIST
+    ========================================================= --}}
     <div class="requisition-section">
 
+
+        {{-- TRANSACTION RECORDS HEADER --}}
         <div class="requisition-section-header">
 
             <div class="requisition-section-heading">
@@ -361,233 +295,383 @@
                 </div>
 
                 <div>
+
                     <h5>M-Pesa Transaction Records</h5>
 
                     <p>
-                        {{ number_format($totalTransactions) }}
-                        {{ $totalTransactions === 1 ? 'record' : 'records' }}
+                        {{ number_format($transactions->total()) }}
+                        {{ $transactions->total() === 1 ? 'record' : 'records' }}
+
                         <span class="mx-1">·</span>
-                        Latest transactions first
+
+                        Generated {{ now()->format('d M Y, H:i') }}
                     </p>
+
                 </div>
 
             </div>
 
         </div>
 
-        @if($transactions->count())
 
-            <div class="requisition-list-table-wrapper">
+        {{-- =====================================================
+        TABLE
+        ===================================================== --}}
+        <div class="requisition-list-table-wrapper">
 
-                <table class="requisition-list-table">
+            <table class="requisition-list-table">
 
-                    <thead>
-                        <tr>
-                            <th style="min-width: 125px;">Date</th>
-                            <th style="min-width: 150px;">Transaction</th>
-                            <th style="min-width: 170px;">Donor / Name</th>
-                            <th style="min-width: 130px;">Phone</th>
-                            <th style="min-width: 140px;">Amount</th>
-                            <th style="min-width: 120px;">Reference</th>
-                            <th style="min-width: 130px;">Classification</th>
-                            <th style="min-width: 100px;">Reminder</th>
-                            <th style="min-width: 130px;">Status</th>
-                            <th style="width: 100px;">Actions</th>
-                        </tr>
-                    </thead>
+                <thead>
 
-                    <tbody>
+                    <tr>
 
-                        @foreach($transactions as $transaction)
+                        <th style="min-width:160px;">
+                            Transaction ID
+                        </th>
 
-                            @php
-                                $displayName = $transaction->donor
-                                    ? $transaction->donor->name
-                                    : trim(
-                                        ($transaction->first_name ?? '') . ' ' .
-                                        ($transaction->middle_name ?? '') . ' ' .
-                                        ($transaction->last_name ?? '')
-                                    );
+                        <th style="min-width:130px;">
+                            Date Received
+                        </th>
 
-                                $displayName = $displayName ?: 'Unknown';
+                        <th style="min-width:180px;">
+                            Donor
+                        </th>
 
-                                $classificationConfig = match ($transaction->classification) {
-                                    'donation' => [
-                                        'class' => 'pill-donation',
-                                        'label' => 'Donation',
-                                    ],
-                                    'payment' => [
-                                        'class' => 'pill-payment',
-                                        'label' => 'Payment',
-                                    ],
-                                    'refund' => [
-                                        'class' => 'pill-refund',
-                                        'label' => 'Refund',
-                                    ],
-                                    'other' => [
-                                        'class' => 'pill-other',
-                                        'label' => 'Other',
-                                    ],
-                                    default => [
-                                        'class' => 'pill-unclassified',
-                                        'label' => 'Unclassified',
-                                    ],
-                                };
+                        <th style="min-width:140px;">
+                            Bill Reference
+                        </th>
 
-                                $statusConfig = match ($transaction->status) {
-                                    'confirmed' => [
-                                        'class' => 'pill-confirmed',
-                                        'label' => 'Confirmed',
-                                    ],
-                                    'rejected' => [
-                                        'class' => 'pill-rejected',
-                                        'label' => 'Rejected',
-                                    ],
-                                    default => [
-                                        'class' => 'pill-pending',
-                                        'label' => 'Pending Review',
-                                    ],
-                                };
-                            @endphp
+                        <th style="min-width:130px;">
+                            Amount
+                        </th>
 
-                            <tr>
+                        <th style="min-width:130px;">
+                            Classification
+                        </th>
 
-                                {{-- DATE --}}
-                                <td>
-                                    @if($transaction->received_at)
-                                        <span class="requisition-list-date">
-                                            {{ $transaction->received_at->format('d M Y') }}
-                                        </span>
+                        <th style="min-width:140px;">
+                            Status
+                        </th>
 
-                                        <span class="mpesa-secondary-text">
-                                            {{ $transaction->received_at->format('H:i') }}
-                                        </span>
-                                    @else
-                                        <span class="text-muted">—</span>
-                                    @endif
-                                </td>
+                        <th style="min-width:150px;">
+                            Reviewed By
+                        </th>
 
-                                {{-- TRANSACTION ID --}}
-                                <td>
-                                    <span class="mpesa-transaction-number">
-                                        {{ $transaction->transaction_id }}
-                                    </span>
-                                </td>
+                        <th style="width:100px;">
+                            Actions
+                        </th>
 
-                                {{-- DONOR --}}
-                                <td>
-                                    <span class="mpesa-donor-name">
-                                        {{ $displayName }}
-                                    </span>
-                                </td>
+                    </tr>
 
-                                {{-- PHONE --}}
-                                <td>
-                                    <span class="mpesa-secondary-text" style="margin-top: 0;">
-                                        {{ $transaction->phone_number ?: '—' }}
-                                    </span>
-                                </td>
+                </thead>
 
-                                {{-- AMOUNT --}}
-                                <td>
-                                    <span class="mpesa-amount">
-                                        KES {{ number_format((float) $transaction->amount, 2) }}
-                                    </span>
-                                </td>
 
-                                {{-- REFERENCE --}}
-                                <td>
-                                    <span class="mpesa-secondary-text" style="margin-top: 0;">
-                                        {{ $transaction->bill_ref_number ?: '—' }}
-                                    </span>
-                                </td>
+                <tbody>
 
-                                {{-- CLASSIFICATION --}}
-                                <td>
-                                    <span class="mpesa-pill {{ $classificationConfig['class'] }}">
-                                        <span class="mpesa-pill-dot"></span>
-                                        {{ $classificationConfig['label'] }}
-                                    </span>
-                                </td>
+                    @forelse($transactions as $transaction)
 
-                                {{-- REMINDER --}}
-                                <td>
-                                    @if($transaction->status !== 'pending_review')
+                    <tr>
 
-                                        <span class="text-muted">—</span>
+                        {{-- TRANSACTION ID --}}
+                        <td>
 
-                                    @elseif($transaction->review_reminder_2_sent_at)
+                            <div class="requisition-list-number">
 
-                                        <span class="mpesa-reminder-pill reminder-2">
-                                            <i class="fa fa-check-double"></i>
-                                            2 sent
-                                        </span>
+                                <a href="{{ route(
+                                    'admin.mpesa-transactions.show',
+                                    $transaction
+                                ) }}">
+                                    {{ $transaction->transaction_id }}
+                                </a>
 
-                                    @elseif($transaction->review_reminder_1_sent_at)
+                            </div>
 
-                                        <span class="mpesa-reminder-pill reminder-1">
-                                            <i class="fa fa-bell"></i>
-                                            1 sent
-                                        </span>
+                        </td>
 
-                                    @else
 
-                                        <span class="mpesa-reminder-pill reminder-none">
-                                            <i class="fa fa-minus"></i>
-                                            None
-                                        </span>
+                        {{-- DATE RECEIVED --}}
+                        <td>
 
-                                    @endif
-                                </td>
+                            <span class="requisition-list-date">
+                                {{ $transaction->received_at
+                                    ? \Illuminate\Support\Carbon::parse($transaction->received_at)->format('d M Y, H:i')
+                                    : '—' }}
+                            </span>
 
-                                {{-- STATUS --}}
-                                <td>
-                                    <span class="mpesa-pill {{ $statusConfig['class'] }}">
-                                        <span class="mpesa-pill-dot"></span>
-                                        {{ $statusConfig['label'] }}
-                                    </span>
-                                </td>
+                        </td>
 
-                                {{-- ACTION --}}
-                                <td>
-                                    <a href="{{ route('admin.mpesa-transactions.show', $transaction) }}"
-                                       class="requisition-save-button"
-                                       style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 12px;text-decoration:none;white-space:nowrap;">
 
-                                        <i class="fa fa-eye"></i>
-                                        View
+                        {{-- DONOR --}}
+                        <td>
+
+                            @if($transaction->donor)
+
+                                <div class="requisition-list-number">
+
+                                    <a href="{{ route(
+                                        'admin.donors.show',
+                                        $transaction->donor
+                                    ) }}">
+                                        {{ $transaction->donor->name }}
                                     </a>
-                                </td>
 
-                            </tr>
+                                </div>
 
-                        @endforeach
+                            @else
 
-                    </tbody>
+                                <span class="requisition-list-department">
+                                    Unassigned
+                                </span>
 
-                </table>
+                            @endif
 
-            </div>
+                        </td>
 
-        @else
 
-            {{-- EMPTY STATE --}}
-            <div class="mpesa-empty-state">
+                        {{-- BILL REFERENCE --}}
+                        <td>
 
-                <div class="mpesa-empty-icon">
-                    <i class="fa fa-mobile-alt"></i>
-                </div>
+                            <span class="requisition-list-purpose">
+                                {{ $transaction->bill_ref_number ?: '—' }}
+                            </span>
 
-                <h5>No M-Pesa Transactions</h5>
+                        </td>
 
-                <p>
-                    Transactions received through the M-Pesa callback
-                    will appear here for review.
-                </p>
+
+                        {{-- AMOUNT --}}
+                        <td>
+
+                            <strong>
+                                KES {{ number_format((float) $transaction->amount, 2) }}
+                            </strong>
+
+                        </td>
+
+
+                        {{-- CLASSIFICATION --}}
+                        <td>
+
+                            <span class="requisition-list-status
+
+                                @if($transaction->classification === 'donation')
+                                    requisition-list-status-approved
+                                @elseif($transaction->classification === 'payment')
+                                    requisition-list-status-pending
+                                @elseif($transaction->classification === 'refund')
+                                    requisition-list-status-rejected
+                                @else
+                                    requisition-list-status-draft
+                                @endif
+                            ">
+
+                                <span class="requisition-list-status-dot"></span>
+
+                                {{ ucfirst(str_replace('_', ' ', $transaction->classification ?? 'Unclassified')) }}
+
+                            </span>
+
+                        </td>
+
+
+                        {{-- TRANSACTION STATUS --}}
+                        <td>
+
+                            <span class="requisition-list-status
+
+                                @if($transaction->status === 'confirmed')
+                                    requisition-list-status-approved
+                                @elseif($transaction->status === 'pending_review')
+                                    requisition-list-status-pending
+                                @elseif($transaction->status === 'rejected')
+                                    requisition-list-status-rejected
+                                @else
+                                    requisition-list-status-draft
+                                @endif
+                            ">
+
+                                <span class="requisition-list-status-dot"></span>
+
+                                {{ ucfirst(str_replace('_', ' ', $transaction->status ?? 'Unknown')) }}
+
+                            </span>
+
+                        </td>
+
+
+                        {{-- REVIEWED BY --}}
+                        <td>
+
+                            @if($transaction->reviewedBy)
+
+                                <span class="requisition-list-department">
+                                    {{ $transaction->reviewedBy->name }}
+                                </span>
+
+                            @else
+
+                                <span class="requisition-list-meta">
+                                    Not reviewed
+                                </span>
+
+                            @endif
+
+                        </td>
+
+
+                        {{-- ACTIONS --}}
+                        <td>
+
+                            <div class="requisition-list-actions">
+
+                                <a
+                                    href="{{ route(
+                                        'admin.mpesa-transactions.show',
+                                        $transaction
+                                    ) }}"
+                                    class="requisition-list-action primary"
+                                    title="View transaction"
+                                >
+                                    <i class="fa fa-eye"></i>
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    @empty
+
+                    <tr>
+
+                        <td colspan="9">
+
+                            <div class="requisition-table-empty">
+
+                                <div class="requisition-empty-icon">
+                                    <i class="fa fa-mobile-alt"></i>
+                                </div>
+
+
+                                @if(request()->hasAny([
+                                    'search',
+                                    'date_from',
+                                    'date_to',
+                                    'donor_id',
+                                    'classification',
+                                    'status',
+                                    'amount_min',
+                                    'amount_max',
+                                    'donor_status'
+                                ]))
+
+                                    <h5>
+                                        No transactions found
+                                    </h5>
+
+                                    <p>
+                                        No M-Pesa transactions match the selected filters.
+                                    </p>
+
+                                    <a
+                                        href="{{ route('admin.mpesa-transactions.index') }}"
+                                        class="requisition-add-button"
+                                    >
+                                        <i class="fa fa-times"></i>
+                                        Clear Filters
+                                    </a>
+
+                                @else
+
+                                    <h5>
+                                        No transactions found
+                                    </h5>
+
+                                    <p>
+                                        There are currently no M-Pesa transaction records.
+                                    </p>
+
+                                @endif
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    @endforelse
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {{-- =====================================================
+        SCROLL INDICATOR
+        ===================================================== --}}
+        @if($transactions->count() > 8)
+
+            <div class="requisition-scroll-hint">
+
+                <i class="fa fa-arrows-alt-v"></i>
+
+                Scroll to view more transactions
 
             </div>
 
         @endif
+
+
+        {{-- =====================================================
+        PAGINATION
+        ===================================================== --}}
+        @if($transactions->total() > 0)
+
+            <div class="stores-pagination-section">
+
+                <div class="stores-pagination-info">
+
+                    <div class="stores-pagination-info-icon">
+                        <i class="fa fa-layer-group"></i>
+                    </div>
+
+                    <div class="stores-pagination-info-text">
+
+                        <span class="stores-pagination-info-label">
+                            Showing transactions
+                        </span>
+
+                        <strong>
+                            {{ $transactions->firstItem() ?? 0 }}
+                            –
+                            {{ $transactions->lastItem() ?? 0 }}
+                        </strong>
+
+                        <span class="stores-pagination-info-total">
+                            of {{ number_format($transactions->total()) }} total
+                        </span>
+
+                    </div>
+
+                </div>
+
+                @if($transactions->hasPages())
+
+                    <div class="stores-pagination-controls">
+
+                        {{ $transactions->onEachSide(2)->withQueryString()->links('pagination::bootstrap-5') }}
+
+                    </div>
+
+                @endif
+
+            </div>
+
+        @endif
+
 
     </div>
 

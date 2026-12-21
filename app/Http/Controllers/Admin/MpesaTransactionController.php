@@ -18,21 +18,83 @@ class MpesaTransactionController extends Controller
     /**
      * Display M-Pesa transactions awaiting staff review.
      */
-    public function index()
-    {
-        $transactions = MpesaTransaction::with([
-            'donor',
-            'reviewedBy',
-        ])
-            ->latest('received_at')
-            ->latest('id')
-            ->get();
 
-        return view(
-            'admin.mpesa_transactions.index',
-            compact('transactions')
-        );
+
+public function index(Request $request)
+{
+    $query = MpesaTransaction::with([
+        'donor',
+        'reviewedBy',
+    ]);
+
+    // General search
+    if ($request->filled('search')) {
+        $search = trim($request->search);
+
+        $query->where(function ($q) use ($search) {
+            $q->where('transaction_id', 'like', "%{$search}%")
+                ->orWhere('bill_ref_number', 'like', "%{$search}%")
+                ->orWhereHas('donor', function ($donorQuery) use ($search) {
+                    $donorQuery->where('name', 'like', "%{$search}%");
+                });
+        });
     }
+
+    // Date filters
+    if ($request->filled('date_from')) {
+        $query->whereDate('received_at', '>=', $request->date_from);
+    }
+
+    if ($request->filled('date_to')) {
+        $query->whereDate('received_at', '<=', $request->date_to);
+    }
+
+    // Donor filter
+    if ($request->filled('donor_id')) {
+        $query->where('donor_id', $request->donor_id);
+    }
+
+    // Classification filter
+    if ($request->filled('classification')) {
+        $query->where('classification', $request->classification);
+    }
+
+    // Transaction status filter
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    // Amount filters
+    if ($request->filled('amount_min')) {
+        $query->where('amount', '>=', $request->amount_min);
+    }
+
+    if ($request->filled('amount_max')) {
+        $query->where('amount', '<=', $request->amount_max);
+    }
+
+    // Donor assignment filter
+    if ($request->donor_status === 'assigned') {
+        $query->whereNotNull('donor_id');
+    } elseif ($request->donor_status === 'unassigned') {
+        $query->whereNull('donor_id');
+    }
+
+    $transactions = $query
+        ->latest('received_at')
+        ->latest('id')
+        ->paginate(20)
+        ->withQueryString();
+
+    $donors = Donor::orderBy('name')->get();
+
+    return view(
+        'admin.mpesa_transactions.index',
+        compact('transactions', 'donors')
+    );
+}
+
+
 
     /**
      * Display a single M-Pesa transaction.
