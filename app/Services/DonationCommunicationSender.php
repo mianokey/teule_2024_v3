@@ -100,15 +100,8 @@ class DonationCommunicationSender
 
           $communication->loadMissing('donation');
 Mail::to($communication->recipient)
-    ->cc([
-        'info@teulekenya.org',
-        'rmo@teulekenya.org',
-    ])
-    ->send(
-        new DonationThankYouMail(
-            $communication->donation
-        )
-    );
+    ->cc('info@teulekenya.org')
+    ->send(new DonationThankYouMail($communication->donation));
 
             $communication->update([
                 'status' => 'sent',
