@@ -36,6 +36,8 @@ use App\Http\Controllers\WorkflowNotificationController;
 use App\Models\Donation;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use App\Http\Controllers\Admin\DonorIntelligenceController;
+use App\Http\Controllers\Admin\DonorRelationshipCommunicationController;
+use App\Http\Controllers\Admin\DonorTaskController;
 use App\Http\Controllers\Admin\Finance\FundReceiptController;
 use App\Http\Controllers\Admin\MpesaCollector\MpesaCollectorDeviceManagementController;
 use App\Http\Controllers\Admin\MpesaCollector\MpesaCollectorMessageManagementController;
@@ -158,6 +160,12 @@ Route::middleware(['auth'])->prefix('admin')->group(function () {
 Route::get('donors/{donor}/statement', [DonorController::class, 'statement'])->name('admin.donors.statement');
 Route::get('donors/{donor}/statement/preview', [DonorController::class, 'statementPreview'])->name('admin.donors.statement.preview');
 Route::get('donors/{donor}/statement', [DonorController::class, 'statement'])->name('admin.donors.statement');
+Route::post('donors/{donor}/relationship-communications',[DonorRelationshipCommunicationController::class, 'store'])->name('admin.donors.relationship-communications.store');
+Route::get('donors/{donor}/relationship-communications',[DonorRelationshipCommunicationController::class, 'index'])->name('admin.donors.relationship-communications.index');
+Route::get('donors/{donor}/tasks', [DonorTaskController::class, 'index'])->name('admin.donors.tasks.index');
+Route::post('donors/{donor}/tasks', [DonorTaskController::class, 'store'])->name('admin.donors.tasks.store');
+Route::patch('donors/{donor}/tasks/{task}/status', [DonorTaskController::class, 'updateStatus'])->name('admin.donors.tasks.status');
+
 Route::resource('donors', DonorController::class)->names('admin.donors');
 
  //donation routes

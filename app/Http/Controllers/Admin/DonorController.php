@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Donor;
-use Illuminate\Http\Request;
 use App\Services\DonorStatementPdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class DonorController extends Controller
 {
@@ -22,7 +24,7 @@ class DonorController extends Controller
     }
 
     /**
-     * Show the form for creating a donor.
+     * Show donor creation form.
      */
     public function create()
     {
@@ -30,110 +32,223 @@ class DonorController extends Controller
     }
 
     /**
-     * Store a new donor.
+     * Store a new donor or prospect.
      */
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'name'         => 'required|string|max:255',
-            'phone'        => 'nullable|string|max:50',
-            'email'        => 'nullable|email|max:255',
-            'organization' => 'nullable|string|max:255',
-            'address'      => 'nullable|string|max:1000',
-            'notes'        => 'nullable|string|max:2000',
+public function store(Request $request)
+{
+    $validated = $this->validateDonor($request);
+
+    $donor = DB::transaction(function () use ($validated) {
+
+        $validated['donor_number'] = 'TMP-' . Str::uuid();
+
+        $validated['mapping_status'] =
+            $validated['mapping_status'] ?? 'prospect';
+
+        $validated['mapping_priority'] =
+            $validated['mapping_priority'] ?? 'medium';
+
+        $donor = Donor::create($validated);
+
+        $donor->update([
+            'donor_number' => 'DON-' .
+                str_pad($donor->id, 6, '0', STR_PAD_LEFT),
         ]);
 
-        $nextId = (Donor::max('id') ?? 0) + 1;
+        return $donor;
+    });
 
-        $validated['donor_number'] =
-            'DON-' . str_pad($nextId, 6, '0', STR_PAD_LEFT);
+    return redirect()
+        ->route('admin.donors.show', $donor)
+        ->with('success', 'Donor or prospect added successfully.');
+}
 
-        Donor::create($validated);
-
-        return redirect()
-            ->route('admin.donors.index')
-            ->with('success', 'Donor added successfully.');
-    }
-
-    /**
-     * Display a donor and their donation history.
-     */
-public function show(Donor $donor)
+public function update(Request $request, Donor $donor)
 {
-    $donor->load([
-        'donations' => function ($query) {
-            $query->latest('donation_date');
-        },
+    $validated = $this->validateDonor($request);
 
-        'communications' => function ($query) {
-            $query->latest();
-        },
-    ]);
+    $donor->update($validated);
 
-    return view('admin.donors.show', compact('donor'));
+    return redirect()
+        ->route('admin.donors.show', $donor)
+        ->with('success', 'Donor information updated successfully.');
 }
 
     /**
-     * Show the form for editing a donor.
+     * Display donor profile.
+     */
+    public function show(Donor $donor)
+    {
+        $donor->load([
+            'donations' => function ($query) {
+                $query->latest('donation_date');
+            },
+
+            // Existing transactional SMS/email communications.
+            'communications' => function ($query) {
+                $query->latest();
+            },
+
+            // // New relationship-management communication history.
+            // 'relationshipCommunications' => function ($query) {
+            //     $query->with('recordedBy')
+            //         ->latest('communicated_at');
+            // },
+
+            'teamMembers',
+
+            'tasks' => function ($query) {
+                $query->with(['assignedTo', 'createdBy'])
+                    ->latest();
+            },
+
+            'engagementAssessments' => function ($query) {
+                $query->with('assessedBy')
+                    ->latest('assessed_at');
+            },
+
+            'fundingOpportunities' => function ($query) {
+                $query->with('documents')
+                    ->latest();
+            },
+
+            'documents' => function ($query) {
+                $query->latest();
+            },
+
+            'latestEngagementAssessment',
+        ]);
+
+        return view('admin.donors.show', compact('donor'));
+    }
+
+    /**
+     * Show donor editing form.
      */
     public function edit(Donor $donor)
     {
         return view('admin.donors.edit', compact('donor'));
     }
 
+
     /**
-     * Update a donor.
+     * Validate donor and mapping information.
      */
-    public function update(Request $request, Donor $donor)
+    private function validateDonor(Request $request): array
     {
-        $validated = $request->validate([
-            'name'         => 'required|string|max:255',
-            'phone'        => 'nullable|string|max:50',
-            'email'        => 'nullable|email|max:255',
-            'organization' => 'nullable|string|max:255',
-            'address'      => 'nullable|string|max:1000',
-            'notes'        => 'nullable|string|max:2000',
+        return $request->validate([
+
+            // Basic information
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:50'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'organization' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:1000'],
+            'notes' => ['nullable', 'string', 'max:5000'],
+
+            // Donor classification
+            'donor_type' => [
+                'nullable',
+                'in:individual,foundation,corporate,institutional,government,faith_based,other',
+            ],
+
+            'mapping_status' => [
+                'required',
+                'in:prospect,contacted,qualified,cultivation,active,inactive',
+            ],
+
+            'mapping_priority' => [
+                'required',
+                'in:low,medium,high,urgent',
+            ],
+
+            // Location and online presence
+            'country' => ['nullable', 'string', 'max:100'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'website' => ['nullable', 'url', 'max:255'],
+
+            // Contact person
+            'contact_person' => ['nullable', 'string', 'max:255'],
+            'contact_designation' => ['nullable', 'string', 'max:255'],
+            'contact_email' => ['nullable', 'email', 'max:255'],
+            'contact_phone' => ['nullable', 'string', 'max:50'],
+
+            // Funding profile
+            'funding_interests' => ['nullable', 'string', 'max:5000'],
+            'geographical_focus' => ['nullable', 'string', 'max:5000'],
+
+            'funding_minimum' => [
+                'nullable',
+                'numeric',
+                'min:0',
+            ],
+
+            'funding_maximum' => [
+                'nullable',
+                'numeric',
+                'min:0',
+                'gte:funding_minimum',
+            ],
+
+            'funding_currency' => [
+                'required',
+                'string',
+                'size:3',
+            ],
+
+            'funding_cycle' => ['nullable', 'string', 'max:255'],
+            'application_method' => ['nullable', 'string', 'max:2000'],
+            'eligibility_requirements' => ['nullable', 'string', 'max:5000'],
+
+            // Follow-up and mapping
+            'next_follow_up_at' => ['nullable', 'date'],
+            'mapping_notes' => ['nullable', 'string', 'max:5000'],
         ]);
-
-        $donor->update($validated);
-
-        return redirect()
-            ->route('admin.donors.show', $donor)
-            ->with('success', 'Donor updated successfully.');
     }
 
+    /**
+     * Generate donor statement preview.
+     */
+    public function statementPreview(
+        Request $request,
+        Donor $donor,
+        DonorStatementPdf $statementPdf
+    ) {
+        $filters = $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'type' => ['nullable', 'in:all,cash,IN_KIND'],
+            'show_in_kind_value' => ['nullable', 'boolean'],
+            'include_in_kind_total' => ['nullable', 'boolean'],
+        ]);
 
-public function statementPreview(Request $request, Donor $donor, DonorStatementPdf $statementPdf)
-{
-    $filters = $request->validate([
-        'date_from' => ['nullable', 'date'],
-        'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
-        'type' => ['nullable', 'in:all,cash,IN_KIND'],
-        'show_in_kind_value' => ['nullable', 'boolean'],
-        'include_in_kind_total' => ['nullable', 'boolean'],
-    ]);
+        $data = $statementPdf->buildData($donor, $filters);
 
-    $data = $statementPdf->buildData($donor, $filters);
+        return view('admin.donors.partials.statement-preview', $data);
+    }
 
-    return view('admin.donors.partials.statement-preview', $data);
-}
+    /**
+     * Download donor statement.
+     */
+    public function statement(
+        Request $request,
+        Donor $donor,
+        DonorStatementPdf $statementPdf
+    ) {
+        $filters = $request->validate([
+            'date_from' => ['nullable', 'date'],
+            'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
+            'type' => ['nullable', 'in:all,cash,IN_KIND'],
+            'show_in_kind_value' => ['nullable', 'boolean'],
+            'include_in_kind_total' => ['nullable', 'boolean'],
+        ]);
 
-public function statement(Request $request, Donor $donor, DonorStatementPdf $statementPdf)
-{
-    $filters = $request->validate([
-        'date_from' => ['nullable', 'date'],
-        'date_to' => ['nullable', 'date', 'after_or_equal:date_from'],
-        'type' => ['nullable', 'in:all,cash,IN_KIND'],
-        'show_in_kind_value' => ['nullable', 'boolean'],
-        'include_in_kind_total' => ['nullable', 'boolean'],
-    ]);
+        $statement = $statementPdf->generate($donor, $filters);
 
-    $statement = $statementPdf->generate($donor, $filters);
-
-    return response($statement['content'], 200, [
-        'Content-Type' => 'application/pdf',
-        'Content-Disposition' => 'attachment; filename="' . $statement['filename'] . '"',
-    ]);
-}
-
+        return response($statement['content'], 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' =>
+                'attachment; filename="' . $statement['filename'] . '"',
+        ]);
+    }
 }

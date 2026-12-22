@@ -1,204 +1,82 @@
 @extends('layouts.admin')
 
+@push('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
+@endpush
+
 @section('content')
 
-<div class="container-fluid px-0">
+<div class="store-requisition-page">
 
-    {{-- Page Header --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="requisition-page-header">
 
-        <h4 class="mb-0">
-            Add Donor
-        </h4>
+        <div class="requisition-header-content">
 
-        <a href="{{ route('admin.donors.index') }}"
-           class="btn btn-light border btn-sm">
-            <i class="fas fa-arrow-left me-1"></i>
-            Back
-        </a>
+            <div class="requisition-header-icon">
+                <i class="fa fa-handshake"></i>
+            </div>
+
+            <div>
+                <div class="requisition-breadcrumb">
+                    <span>Donor Management</span>
+                    <span>/</span>
+                    <span>Donors</span>
+                    <span>/</span>
+                    <span>Add</span>
+                </div>
+
+                <h1 class="requisition-page-title">Add Donor / Prospect</h1>
+
+                <p class="requisition-page-subtitle">
+                    Register and map a potential or existing funding partner.
+                </p>
+            </div>
+
+        </div>
+
+        <div class="requisition-header-right">
+            <a href="{{ route('admin.donors.index') }}" class="requisition-cancel-button">
+                <i class="fa fa-arrow-left"></i>
+                Back to Donors
+            </a>
+        </div>
 
     </div>
 
     <x-message></x-message>
 
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <strong>Please correct the following:</strong>
+            <ul class="mb-0 mt-2">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    {{-- Donor Form --}}
-    <div class="card border-0 shadow-sm">
+    <form method="POST" action="{{ route('admin.donors.store') }}">
+        @csrf
 
-        <div class="card-header bg-white">
+        @include('admin.donors.partials.form-fields', ['donor' => null])
 
-            <strong>
-                <i class="fas fa-user-plus text-primary me-2"></i>
-                Donor Details
-            </strong>
+        <div class="requisition-bottom-actions">
+
+            <a href="{{ route('admin.donors.index') }}" class="requisition-cancel-button">
+                <i class="fa fa-times"></i>
+                Cancel
+            </a>
+
+            <button type="submit" class="requisition-save-button">
+                <i class="fa fa-save"></i>
+                Save Donor / Prospect
+            </button>
 
         </div>
 
-
-        <form action="{{ route('admin.donors.store') }}"
-              method="POST">
-
-            @csrf
-
-            <div class="card-body p-4">
-
-                <div class="row g-3">
-
-                    {{-- Donor Name --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Donor Name
-                            <span class="text-danger">*</span>
-                        </label>
-
-                        <input
-                            type="text"
-                            name="name"
-                            class="form-control"
-                            value="{{ old('name') }}"
-                            placeholder="Full name"
-                            required
-                        >
-
-                    </div>
-
-
-                    {{-- Organization --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Organization
-                        </label>
-
-                        <input
-                            type="text"
-                            name="organization"
-                            class="form-control"
-                            value="{{ old('organization') }}"
-                            placeholder="Organization name"
-                        >
-
-                    </div>
-
-
-                    {{-- Phone --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Phone
-                        </label>
-
-                        <input
-                            type="text"
-                            name="phone"
-                            class="form-control"
-                            value="{{ old('phone') }}"
-                            placeholder="+254..."
-                        >
-
-                    </div>
-
-
-                    {{-- Email --}}
-                    <div class="col-md-6">
-
-                        <label class="form-label">
-                            Email
-                        </label>
-
-                        <input
-                            type="email"
-                            name="email"
-                            class="form-control"
-                            value="{{ old('email') }}"
-                            placeholder="donor@example.com"
-                        >
-
-                    </div>
-
-
-                    {{-- Address --}}
-                    <div class="col-md-12">
-
-                        <label class="form-label">
-                            Address
-                        </label>
-
-                        <textarea
-                            name="address"
-                            class="form-control"
-                            rows="2"
-                            placeholder="Postal or physical address"
-                        >{{ old('address') }}</textarea>
-
-                    </div>
-
-
-                    {{-- Notes --}}
-                    <div class="col-md-12">
-
-                        <label class="form-label">
-                            Notes
-                        </label>
-
-                        <textarea
-                            name="notes"
-                            class="form-control"
-                            rows="2"
-                            placeholder="Additional information"
-                        >{{ old('notes') }}</textarea>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-
-            {{-- Actions --}}
-            <div class="card-footer bg-white text-end">
-
-                <a href="{{ route('admin.donors.index') }}"
-                   class="btn btn-light border me-2">
-                    Cancel
-                </a>
-
-                <button type="submit"
-                        class="btn btn-primary px-4">
-
-                    <i class="fas fa-save me-1"></i>
-                    Save Donor
-
-                </button>
-
-            </div>
-
-        </form>
-
-    </div>
+    </form>
 
 </div>
-
-
-<style>
-
-.form-label {
-    font-size: 13px;
-    font-weight: 500;
-    margin-bottom: 5px;
-}
-
-.card-header {
-    min-height: 55px;
-    display: flex;
-    align-items: center;
-}
-
-.form-control {
-    border-radius: 5px;
-}
-
-</style>
 
 @endsection
