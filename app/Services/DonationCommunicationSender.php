@@ -98,16 +98,15 @@ class DonationCommunicationSender
                 'error_message' => null,
             ]);
 
-          $communication->loadMissing('donation');
+            $communication->loadMissing('donation');
 
-Mail::to($communication->recipient)
-    ->send(
-        new DonationThankYouMail(
-            $communication->donation
-        )
-    );
+            Mail::to($communication->recipient)
+                ->send(
+                    new DonationThankYouMail(
+                        $communication->donation
+                    )
+                );
     
-
             $communication->update([
                 'status' => 'sent',
                 'sent_at' => now(),
