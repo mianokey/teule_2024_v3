@@ -627,9 +627,9 @@
 
                     </div>
 
-                    <div class="mt-3">
+                    {{-- <div class="mt-3">
                         Loading stock movement history...
-                    </div>
+                    </div> --}}
 
                 </div>
 
