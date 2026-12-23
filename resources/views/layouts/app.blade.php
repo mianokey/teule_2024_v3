@@ -29,6 +29,7 @@
     <!-- Optional: Bootstrap Icons CSS (for icons in nav pills) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.0.0-alpha3/font/bootstrap-icons.css" rel="stylesheet">
+    @stack('styles')
 </head>
 
 <body>
