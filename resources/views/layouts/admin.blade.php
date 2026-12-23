@@ -233,7 +233,7 @@
 
             <div class="teule-loader-brand">
                 <h4>TEULE KENYA</h4>
-                <span>An Oasis of Learning</span>
+                <span>Chombo cha Upendo</span>
             </div>
 
             <div class="teule-loader-animation">
