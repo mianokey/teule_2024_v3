@@ -515,33 +515,47 @@
         {{-- =====================================================
              PAGINATION
         ====================================================== --}}
-        @if($donors->hasPages())
+  @if($donors->total() > 0)
 
-            <div class="requisition-details-body">
+    <div class="stores-pagination-section">
 
-                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="stores-pagination-info">
 
-                    <small class="text-muted">
+            <div class="stores-pagination-info-icon">
+                <i class="fa fa-users"></i>
+            </div>
 
-                        Showing
-                        {{ $donors->firstItem() }}
-                        to
-                        {{ $donors->lastItem() }}
-                        of
-                        {{ $donors->total() }}
-                        donors
+            <div class="stores-pagination-info-text">
 
-                    </small>
+                <span class="stores-pagination-info-label">
+                    Showing donors
+                </span>
 
-                    <div>
-                        {{ $donors->links() }}
-                    </div>
+                <strong>
+                    {{ $donors->firstItem() ?? 0 }}
+                    –
+                    {{ $donors->lastItem() ?? 0 }}
+                </strong>
 
-                </div>
+                <span class="stores-pagination-info-total">
+                    of {{ number_format($donors->total()) }} total
+                </span>
 
             </div>
 
+        </div>
+
+        @if($donors->hasPages())
+
+            <div class="stores-pagination-controls">
+                {{ $donors->onEachSide(2)->withQueryString()->links('pagination::bootstrap-5') }}
+            </div>
+
         @endif
+
+    </div>
+
+@endif
 
     </div>
 
