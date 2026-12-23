@@ -612,21 +612,57 @@
         @endif
 
 
-        {{-- =====================================================
-             PAGINATION
-             ===================================================== --}}
+{{-- =====================================================
+    COMMUNICATIONS PAGINATION
+===================================================== --}}
 
-        @if(method_exists($communications, 'hasPages') && $communications->hasPages())
+@if(method_exists($communications, 'hasPages') && $communications->total() > 0)
 
-            <div class="requisition-pagination">
+    <div class="stores-pagination-section">
 
-                {{ $communications->appends(
-                    request()->except('page')
-                )->links() }}
+        <div class="stores-pagination-info">
+
+            <div class="stores-pagination-info-icon">
+                <i class="fas fa-comments"></i>
+            </div>
+
+            <div class="stores-pagination-info-text">
+
+                <span class="stores-pagination-info-label">
+                    Showing communications
+                </span>
+
+                <strong>
+                    {{ $communications->firstItem() ?? 0 }}
+                    –
+                    {{ $communications->lastItem() ?? 0 }}
+                </strong>
+
+                <span class="stores-pagination-info-total">
+                    of {{ number_format($communications->total()) }} total
+                </span>
+
+            </div>
+
+        </div>
+
+        @if($communications->hasPages())
+
+            <div class="stores-pagination-controls">
+
+                {{ $communications
+                    ->onEachSide(2)
+                    ->appends(request()->except('page'))
+                    ->links('pagination::bootstrap-5') }}
 
             </div>
 
         @endif
+
+    </div>
+
+@endif
+
 
     </div>
 
