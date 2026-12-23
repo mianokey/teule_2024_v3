@@ -222,10 +222,36 @@
     @endphp
 
 
-    <div id="loading">
-        <div id="loading-center">
+<div id="loading">
+    <div id="loading-center">
+
+        <div class="teule-loader-content">
+
+            <div class="teule-loader-icon">
+                <i class="fas fa-hands-helping"></i>
+            </div>
+
+            <div class="teule-loader-brand">
+                <h4>TEULE KENYA</h4>
+                <span>An Oasis of Learning</span>
+            </div>
+
+            <div class="teule-loader-animation">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <div class="teule-loader-text">
+                <strong>Preparing your workspace</strong>
+                <small>Please wait while we get things ready...</small>
+            </div>
+
         </div>
+
     </div>
+</div>
+
 
 
     <div class="wrapper">
