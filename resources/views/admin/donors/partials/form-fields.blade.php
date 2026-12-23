@@ -10,6 +10,7 @@
         'institutional' => 'Institutional',
         'government' => 'Government',
         'faith_based' => 'Faith Based',
+        'local_organised_groups' => 'Local Organised Groups',
         'other' => 'Other',
     ];
 
