@@ -1,26 +1,57 @@
-
 @extends('layouts.admin')
 
 @push('styles')
-
 <link rel="stylesheet" href="{{ asset('assets/css/stores.css') }}">
-
 @endpush
 
 @section('content')
 
-<div class="store-requisition-page">
+@php
+    $mappingStatuses = [
+        'prospect' => [
+            'label' => 'Prospect',
+            'class' => 'bg-secondary-subtle text-secondary',
+            'icon' => 'fa-user-plus',
+        ],
+        'contacted' => [
+            'label' => 'Contacted',
+            'class' => 'bg-info-subtle text-info',
+            'icon' => 'fa-phone',
+        ],
+        'qualified' => [
+            'label' => 'Qualified',
+            'class' => 'bg-primary-subtle text-primary',
+            'icon' => 'fa-check-circle',
+        ],
+        'cultivation' => [
+            'label' => 'Cultivation',
+            'class' => 'bg-warning-subtle text-warning',
+            'icon' => 'fa-seedling',
+        ],
+        'active' => [
+            'label' => 'Active Donor',
+            'class' => 'bg-success-subtle text-success',
+            'icon' => 'fa-heart',
+        ],
+        'inactive' => [
+            'label' => 'Inactive',
+            'class' => 'bg-secondary-subtle text-secondary',
+            'icon' => 'fa-pause-circle',
+        ],
+    ];
+@endphp
 
+<div class="store-requisition-page">
 
     {{-- =========================================================
          PAGE HEADER
-         ========================================================= --}}
+    ========================================================== --}}
     <div class="requisition-page-header">
 
         <div class="requisition-header-content">
 
             <div class="requisition-header-icon">
-                <i class="fa fa-users"></i>
+                <i class="fas fa-users"></i>
             </div>
 
             <div>
@@ -36,22 +67,21 @@
                 </h1>
 
                 <p class="requisition-page-subtitle">
-                    View and manage donor records and their donation history.
+                    Manage donor records, mapping progress and donation history.
                 </p>
 
             </div>
 
         </div>
 
-
         <div class="requisition-header-right">
 
-            <a
-                href="{{ route('admin.donors.create') }}"
-                class="requisition-add-button"
-            >
-                <i class="fa fa-plus"></i>
+            <a href="{{ route('admin.donors.create') }}"
+               class="requisition-add-button">
+
+                <i class="fas fa-plus"></i>
                 Add Donor
+
             </a>
 
         </div>
@@ -60,123 +90,129 @@
 
 
     {{-- =========================================================
-         SUCCESS / ERROR MESSAGES
-         ========================================================= --}}
+         FLASH MESSAGES
+    ========================================================== --}}
     @if(session('success'))
-
         <div class="alert alert-success">
             {{ session('success') }}
         </div>
-
     @endif
 
-
     @if(session('error'))
-
         <div class="alert alert-danger">
             {{ session('error') }}
         </div>
-
     @endif
-
 
     <x-message></x-message>
 
 
-
     {{-- =========================================================
-         SEARCH SECTION
-         ========================================================= --}}
-    <div class="requisition-section">
+         SEARCH AND FILTERS
+    ========================================================== --}}
+    <div class="requisition-section mb-3">
 
         <div class="requisition-section-header">
 
             <div class="requisition-section-heading">
 
                 <div class="requisition-section-icon">
-                    <i class="fa fa-search"></i>
+                    <i class="fas fa-filter"></i>
                 </div>
 
                 <div>
-
-                    <h5>
-                        Search Donors
-                    </h5>
-
-                    <p>
-                        Search by donor number, name, phone, email or organization.
-                    </p>
-
+                    <h5>Find Donors</h5>
+                    <p>Search donor details or filter by mapping status.</p>
                 </div>
 
             </div>
+
+            @if(request()->filled('search') || request()->filled('mapping_status'))
+                <span class="requisition-count-badge">
+                    Filters applied
+                </span>
+            @endif
 
         </div>
 
 
         <div class="requisition-details-body">
 
-            <form
-                method="GET"
-                action="{{ route('admin.donors.index') }}"
-            >
+            <form method="GET"
+                  action="{{ route('admin.donors.index') }}">
 
-                <div class="row">
+                <div class="row g-3 align-items-end">
 
-                    <div class="col-md-10">
+                    {{-- SEARCH --}}
+                    <div class="col-lg-7">
 
                         <label class="requisition-field-label">
-                            Search
+                            Search donors
                         </label>
 
-                        <input
-                            type="text"
-                            name="search"
-                            value="{{ request('search') }}"
-                            class="requisition-input"
-                            placeholder="Search donor number, name, phone, email or organization..."
-                        >
+                        <input type="text"
+                               name="search"
+                               value="{{ $search }}"
+                               class="requisition-input"
+                               placeholder="Donor number, name, phone, email or organization...">
 
                     </div>
 
 
-                    <div
-                        class="col-md-2"
-                        style="
-                            display:flex;
-                            align-items:flex-end;
-                            gap:8px;
-                        "
-                    >
+                    {{-- MAPPING STATUS --}}
+                    <div class="col-lg-3">
 
-                        <button
-                            type="submit"
-                            class="requisition-save-button"
-                            style="width:100%;"
-                        >
-                            <i class="fa fa-search"></i>
-                            Search
-                        </button>
+                        <label class="requisition-field-label">
+                            Mapping Status
+                        </label>
+
+                        <select name="mapping_status"
+                                class="requisition-input">
+
+                            <option value="">All Mapping Statuses</option>
+
+                            @foreach($mappingStatuses as $value => $status)
+
+                                <option value="{{ $value }}"
+                                    {{ $mappingStatus === $value ? 'selected' : '' }}>
+
+                                    {{ $status['label'] }}
+
+                                </option>
+
+                            @endforeach
+
+                        </select>
+
+                    </div>
 
 
-                        @if(request('search'))
+                    {{-- ACTIONS --}}
+                    <div class="col-lg-2">
 
-                            <a
-                                href="{{ route('admin.donors.index') }}"
-                                class="requisition-cancel-button"
-                                title="Clear search"
-                                style="
-                                    display:inline-flex;
-                                    align-items:center;
-                                    justify-content:center;
-                                    white-space:nowrap;
-                                "
-                            >
-                                <i class="fa fa-times"></i>
-                                Clear
-                            </a>
+                        <div class="d-flex gap-2">
 
-                        @endif
+                            <button type="submit"
+                                    class="requisition-save-button w-100">
+
+                                <i class="fas fa-search"></i>
+                                Filter
+
+                            </button>
+
+                            @if(request()->filled('search') || request()->filled('mapping_status'))
+
+                                <a href="{{ route('admin.donors.index') }}"
+                                   class="requisition-cancel-button"
+                                   title="Clear filters">
+
+                                    <i class="fas fa-times"></i>
+
+                                </a>
+
+                            @endif
+
+                        </div>
 
                     </div>
 
@@ -189,40 +225,32 @@
     </div>
 
 
-
     {{-- =========================================================
-         MAIN SECTION
-         ========================================================= --}}
+         DONOR LIST
+    ========================================================== --}}
     <div class="requisition-section">
 
-
-        {{-- =====================================================
-             SECTION HEADER
-             ===================================================== --}}
         <div class="requisition-section-header">
 
             <div class="requisition-section-heading">
 
                 <div class="requisition-section-icon">
-                    <i class="fa fa-users"></i>
+                    <i class="fas fa-users"></i>
                 </div>
 
                 <div>
 
-                    <h5>
-                        Donor List
-                    </h5>
+                    <h5>Donor Directory</h5>
 
                     <p>
 
-                        @if(request('search'))
+                        @if($search || $mappingStatus)
 
-                            Showing donors matching
-                            "<strong>{{ request('search') }}</strong>".
+                            Showing filtered donor records.
 
                         @else
 
-                            View registered donors and their donation records.
+                            Registered donor records and mapping progress.
 
                         @endif
 
@@ -233,21 +261,17 @@
             </div>
 
 
-            <div class="requisition-count-badge">
+            <span class="requisition-count-badge">
 
-                {{ $donors->count() }}
+                {{ number_format($donors->total()) }}
+                {{ $donors->total() === 1 ? 'Donor' : 'Donors' }}
 
-                {{ $donors->count() === 1 ? 'Donor' : 'Donors' }}
-
-            </div>
+            </span>
 
         </div>
 
 
-
-        {{-- =====================================================
-             TABLE
-             ===================================================== --}}
+        {{-- TABLE --}}
         <div class="requisition-list-table-wrapper">
 
             <table class="requisition-list-table">
@@ -256,31 +280,35 @@
 
                     <tr>
 
-                        <th style="min-width: 140px;">
+                        <th style="min-width:140px;">
                             Donor Number
                         </th>
 
-                        <th style="min-width: 180px;">
-                            Name
+                        <th style="min-width:180px;">
+                            Donor
                         </th>
 
-                        <th style="min-width: 140px;">
+                        <th style="min-width:140px;">
                             Phone
                         </th>
 
-                        <th style="min-width: 220px;">
+                        <th style="min-width:210px;">
                             Email
                         </th>
 
-                        <th style="min-width: 180px;">
+                        <th style="min-width:170px;">
                             Organization
                         </th>
 
-                        <th style="width: 110px;">
+                        <th style="min-width:145px;">
+                            Mapping Status
+                        </th>
+
+                        <th style="min-width:110px;">
                             Donations
                         </th>
 
-                        <th style="width: 130px;">
+                        <th style="width:100px;">
                             Actions
                         </th>
 
@@ -291,22 +319,24 @@
 
                 <tbody>
 
-                    @forelse ($donors as $donor)
+                    @forelse($donors as $donor)
+
+                        @php
+                            $status = $mappingStatuses[$donor->mapping_status] ?? [
+                                'label' => ucfirst(str_replace('_', ' ', $donor->mapping_status ?? 'prospect')),
+                                'class' => 'bg-secondary-subtle text-secondary',
+                                'icon' => 'fa-question-circle',
+                            ];
+                        @endphp
 
                         <tr>
-
 
                             {{-- DONOR NUMBER --}}
                             <td>
 
                                 <div class="requisition-list-number">
 
-                                    <a
-                                        href="{{ route(
-                                            'admin.donors.show',
-                                            $donor
-                                        ) }}"
-                                    >
+                                    <a href="{{ route('admin.donors.show', $donor) }}">
                                         {{ $donor->donor_number }}
                                     </a>
 
@@ -315,67 +345,71 @@
                             </td>
 
 
-
-                            {{-- NAME --}}
+                            {{-- DONOR NAME --}}
                             <td>
 
                                 <div class="requisition-list-number">
 
-                                    <a
-                                        href="{{ route(
-                                            'admin.donors.show',
-                                            $donor
-                                        ) }}"
-                                    >
+                                    <a href="{{ route('admin.donors.show', $donor) }}">
                                         {{ $donor->name }}
                                     </a>
 
                                 </div>
 
-                            </td>
+                                @if($donor->donor_type)
+                                    <div class="requisition-list-meta">
+                                        {{ ucfirst(str_replace('_', ' ', $donor->donor_type)) }}
+                                    </div>
+                                @endif
 
+                            </td>
 
 
                             {{-- PHONE --}}
                             <td>
 
                                 <span class="requisition-list-department">
-
-                                    {{ $donor->phone ?: 'NOT STATED' }}
-
+                                    {{ $donor->phone ?: '—' }}
                                 </span>
 
                             </td>
-
 
 
                             {{-- EMAIL --}}
                             <td>
 
                                 <span class="requisition-list-purpose">
-
-                                    {{ $donor->email ?: 'NOT STATED' }}
-
+                                    {{ $donor->email ?: '—' }}
                                 </span>
 
                             </td>
-
 
 
                             {{-- ORGANIZATION --}}
                             <td>
 
                                 <span class="requisition-list-department">
+                                    {{ $donor->organization ?: '—' }}
+                                </span>
 
-                                    {{ $donor->organization ?: 'NOT STATED' }}
+                            </td>
+
+
+                            {{-- MAPPING STATUS --}}
+                            <td>
+
+                                <span class="badge rounded-pill px-2 py-2 {{ $status['class'] }}">
+
+                                    <i class="fas {{ $status['icon'] }} me-1"></i>
+
+                                    {{ $status['label'] }}
 
                                 </span>
 
                             </td>
 
 
-
-                            {{-- DONATIONS --}}
+                            {{-- DONATION COUNT --}}
                             <td>
 
                                 <span class="requisition-list-item-count">
@@ -392,36 +426,25 @@
                             </td>
 
 
-
                             {{-- ACTIONS --}}
                             <td>
 
                                 <div class="requisition-list-actions">
 
+                                    <a href="{{ route('admin.donors.show', $donor) }}"
+                                       class="requisition-list-action primary"
+                                       title="View donor">
 
-                                    {{-- VIEW --}}
-                                    <a
-                                        href="{{ route(
-                                            'admin.donors.show',
-                                            $donor
-                                        ) }}"
-                                        class="requisition-list-action primary"
-                                        title="View donor"
-                                    >
-                                        <i class="fa fa-eye"></i>
+                                        <i class="fas fa-eye"></i>
+
                                     </a>
 
+                                    <a href="{{ route('admin.donors.edit', $donor) }}"
+                                       class="requisition-list-action"
+                                       title="Edit donor">
 
-                                    {{-- EDIT --}}
-                                    <a
-                                        href="{{ route(
-                                            'admin.donors.edit',
-                                            $donor
-                                        ) }}"
-                                        class="requisition-list-action"
-                                        title="Edit donor"
-                                    >
-                                        <i class="fa fa-pen"></i>
+                                        <i class="fas fa-pen"></i>
+
                                     </a>
 
                                 </div>
@@ -430,55 +453,46 @@
 
                         </tr>
 
-
                     @empty
 
                         <tr>
 
-                            <td colspan="7">
+                            <td colspan="8">
 
                                 <div class="requisition-table-empty">
 
                                     <div class="requisition-empty-icon">
-                                        <i class="fa fa-users"></i>
+                                        <i class="fas fa-users"></i>
                                     </div>
 
+                                    <h5>No donors found</h5>
 
-                                    @if(request('search'))
-
-                                        <h5>
-                                            No donors found
-                                        </h5>
+                                    @if($search || $mappingStatus)
 
                                         <p>
-                                            No donor records match
-                                            "{{ request('search') }}".
+                                            No donor records match the selected search criteria.
                                         </p>
 
-                                        <a
-                                            href="{{ route('admin.donors.index') }}"
-                                            class="requisition-add-button"
-                                        >
-                                            <i class="fa fa-times"></i>
-                                            Clear Search
+                                        <a href="{{ route('admin.donors.index') }}"
+                                           class="requisition-add-button">
+
+                                            <i class="fas fa-times"></i>
+                                            Clear Filters
+
                                         </a>
 
                                     @else
-
-                                        <h5>
-                                            No donors found
-                                        </h5>
 
                                         <p>
                                             There are currently no donor records.
                                         </p>
 
-                                        <a
-                                            href="{{ route('admin.donors.create') }}"
-                                            class="requisition-add-button"
-                                        >
-                                            <i class="fa fa-plus"></i>
+                                        <a href="{{ route('admin.donors.create') }}"
+                                           class="requisition-add-button">
+
+                                            <i class="fas fa-plus"></i>
                                             Add Donor
+
                                         </a>
 
                                     @endif
@@ -498,25 +512,38 @@
         </div>
 
 
-
         {{-- =====================================================
-             SCROLL INDICATOR
-             ===================================================== --}}
-        @if($donors->count() > 8)
+             PAGINATION
+        ====================================================== --}}
+        @if($donors->hasPages())
 
-            <div class="requisition-scroll-hint">
+            <div class="requisition-details-body">
 
-                <i class="fa fa-arrows-alt-v"></i>
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
 
-                Scroll to view more donors
+                    <small class="text-muted">
+
+                        Showing
+                        {{ $donors->firstItem() }}
+                        to
+                        {{ $donors->lastItem() }}
+                        of
+                        {{ $donors->total() }}
+                        donors
+
+                    </small>
+
+                    <div>
+                        {{ $donors->links() }}
+                    </div>
+
+                </div>
 
             </div>
 
         @endif
 
-
     </div>
-
 
 </div>
 

@@ -14,14 +14,52 @@ class DonorController extends Controller
     /**
      * Display all donors.
      */
-    public function index()
-    {
-        $donors = Donor::withCount('donations')
-            ->latest()
-            ->get();
+public function index(Request $request)
+{
+    $allowedMappingStatuses = [
+        'prospect',
+        'contacted',
+        'qualified',
+        'cultivation',
+        'active',
+        'inactive',
+    ];
 
-        return view('admin.donors.index', compact('donors'));
+    $search = trim((string) $request->input('search', ''));
+
+    $mappingStatus = $request->input('mapping_status');
+
+    $query = Donor::query()
+        ->withCount('donations');
+
+    // Search donor records
+    if ($search !== '') {
+        $query->where(function ($q) use ($search) {
+            $q->where('donor_number', 'like', "%{$search}%")
+                ->orWhere('name', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('organization', 'like', "%{$search}%");
+        });
     }
+
+    // Filter by donor mapping status
+    if (in_array($mappingStatus, $allowedMappingStatuses, true)) {
+        $query->where('mapping_status', $mappingStatus);
+    }
+
+    $donors = $query
+        ->latest()
+        ->paginate(20)
+        ->withQueryString();
+
+    return view('admin.donors.index', compact(
+        'donors',
+        'search',
+        'mappingStatus'
+    ));
+}
+
 
     /**
      * Show donor creation form.
