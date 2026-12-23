@@ -187,7 +187,7 @@ public function update(Request $request, Donor $donor)
             // Donor classification
             'donor_type' => [
                 'nullable',
-                'in:individual,foundation,corporate,institutional,government,faith_based,other',
+                'in:individual,foundation,corporate,institutional,government,faith_based,Local Organised Groups,other',
             ],
 
             'mapping_status' => [
