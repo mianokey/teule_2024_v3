@@ -11,6 +11,9 @@
         'government' => 'Government',
         'faith_based' => 'Faith Based',
         'local_organised_groups' => 'Local Organised Groups',
+        'company' => 'Company',
+        'hotels' => 'Hotels',
+        'ngo' => 'NGO',
         'other' => 'Other',
     ];
 
