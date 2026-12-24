@@ -66,4 +66,20 @@ class CostCentreBudget extends Model
     {
         return $this->hasMany(CostCentreBudgetApproval::class);
     }
+    public function pettyCashFundingAllocations(): HasMany
+{
+    return $this->hasMany(
+        PettyCashFundingAllocation::class,
+        'cost_centre_budget_id'
+    );
+}
+
+public function pettyCashRequisitionItems(): HasMany
+{
+    return $this->hasMany(
+        NewPettyCashRequisitionItem::class,
+        'cost_centre_budget_id'
+    );
+}
+
 }

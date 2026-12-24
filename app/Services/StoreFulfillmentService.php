@@ -605,7 +605,7 @@ class StoreFulfillmentService
                             'title' => 'Store Requisition Fulfilled',
                             'message' => $message,
                             'url' => url(
-                                '/admin/store-requisitions/' .
+                                '/admin/stores/store-requisitions/' .
                                 $requisition->id
                             ),
                             'icon' => 'package-check',

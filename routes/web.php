@@ -279,6 +279,19 @@ Route::get('finance/fund-receipts/{fundReceipt}', [FundReceiptController::class,
 Route::get('finance/fund-receipts/{fundReceipt}/edit', [FundReceiptController::class, 'edit'])->name('admin.finance.fund-receipts.edit');
 Route::put('finance/fund-receipts/{fundReceipt}', [FundReceiptController::class, 'update'])->name('admin.finance.fund-receipts.update');
 
+// New Petty Cash - Funding Releases
+Route::prefix('finance/petty-cash/funding')
+    ->name('admin.finance.petty-cash.funding.')
+    ->controller(\App\Http\Controllers\Admin\Finance\PettyCashFundingController::class)
+    ->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{release}', 'show')->name('show');
+        Route::post('/{release}/post', 'post')->name('post');
+    });
+    
+
 // Workflow Notifications
 Route::get('/workflow-notifications', [WorkflowNotificationController::class, 'index'])->name('workflow-notifications.index');
 Route::get('/workflow-notifications/feed', [WorkflowNotificationController::class, 'feed'])->name('workflow-notifications.feed');
